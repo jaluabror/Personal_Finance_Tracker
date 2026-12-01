@@ -1,9 +1,12 @@
 
 import { NextResponse } from "next/server";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
+  await connection();
+
   try {
     const session = await auth();
 
@@ -49,6 +52,7 @@ export async function GET() {
     return NextResponse.json(categories);
   } catch (error) {
     console.error("CATEGORY API ERROR:", error);
+
     return NextResponse.json(
       { error: "Gagal mengambil kategori" },
       { status: 500 }
