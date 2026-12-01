@@ -1,3 +1,4 @@
+
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
@@ -13,21 +14,11 @@ export async function PUT(req: Request) {
   }
 
   try {
-    const { name, email } = await req.json();
+    const { name } = await req.json();
 
-    if (!name?.trim()) {
+    if (typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
         { message: "Nama tidak boleh kosong" },
-        { status: 400 }
-      );
-    }
-
-    if (
-      typeof email !== "string" ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-    ) {
-      return NextResponse.json(
-        { message: "Format email tidak valid" },
         { status: 400 }
       );
     }
@@ -36,7 +27,6 @@ export async function PUT(req: Request) {
       where: { id: session.user.id },
       data: {
         name: name.trim(),
-        email: email.trim().toLowerCase(),
       },
       select: {
         id: true,
@@ -50,17 +40,7 @@ export async function PUT(req: Request) {
       user: updatedUser,
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2002"
-    ) {
-      return NextResponse.json(
-        { message: "Email sudah digunakan" },
-        { status: 409 }
-      );
-    }
+    console.error("Update profile error:", error);
 
     return NextResponse.json(
       { message: "Gagal memperbarui profile" },
