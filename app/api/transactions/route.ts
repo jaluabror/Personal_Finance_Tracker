@@ -1,0 +1,214 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+
+// GET: Mengambil transaksi milik user yang login
+export async function GET() {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const transactions = await prisma.transaction.findMany({
+      where: { userId: session.user.id },
+      orderBy: { date: "desc" },
+      include: { category: true },
+    });
+
+    return NextResponse.json(transactions);
+  } catch (error) {
+    console.error("GET transactions error:", error);
+    return NextResponse.json(
+      { error: "Failed to process the transaction" },
+      { status: 500 }
+    );
+  }
+}
+
+// POST: Menambahkan transaksi baru
+export async function POST(request: Request) {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { title, amount, type, categoryId, date } = body;
+
+    if (
+      typeof title !== "string" ||
+      !title.trim() ||
+      !["INCOME", "EXPENSE", "INVESTMENT", "SAVINGS"].includes(type) ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0 ||
+      !Number.isInteger(Number(categoryId))
+    ) {
+      return NextResponse.json(
+        { error: "Invalid transaction data" },
+        { status: 400 }
+      );
+    }
+
+    const category = await prisma.category.findFirst({
+      where: {
+        id: Number(categoryId),
+        userId: session.user.id,
+        type,
+      },
+    });
+
+    if (!category) {
+      return NextResponse.json(
+        { error: "Category not found" },
+        { status: 400 }
+      );
+    }
+
+    const transaction = await prisma.transaction.create({
+      data: {
+        title: title.trim(),
+        amount: Number(amount),
+        type,
+        categoryId: category.id,
+        userId: session.user.id,
+        ...(date ? { date: new Date(date) } : {}),
+      },
+      include: { category: true },
+    });
+
+    return NextResponse.json(transaction, { status: 201 });
+  } catch (error) {
+    console.error("POST transaction error:", error);
+    return NextResponse.json(
+      { error: "Failed to save transaction" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await request.json();
+
+    if (!Number.isInteger(Number(id))) {
+      return NextResponse.json(
+        { error: "Invalid ID" },
+        { status: 400 }
+      );
+    }
+
+    const deleted = await prisma.transaction.deleteMany({
+      where: {
+        id: Number(id),
+        userId: session.user.id,
+      },
+    });
+
+    if (deleted.count === 0) {
+      return NextResponse.json(
+        { error: "No transactions found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ message: "The transaction was successfully deleted" });
+  } catch (error) {
+    console.error("DELETE transaction error:", error);
+
+    return NextResponse.json(
+      { error: "Failed to delete transaction" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    const { id, title, amount, type, categoryId, date } =
+      await request.json();
+
+    if (
+      !Number.isInteger(Number(id)) ||
+      typeof title !== "string" ||
+      !title.trim() ||
+      !["INCOME", "EXPENSE", "INVESTMENT", "SAVINGS" ].includes(type) ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0 ||
+      !Number.isInteger(Number(categoryId)) ||
+      !date ||
+      isNaN(new Date(date).getTime())
+    ) {
+      return NextResponse.json(
+        { error: "Invalid transaction data" },
+        { status: 400 }
+      );
+    }
+
+    const category = await prisma.category.findFirst({
+      where: {
+        id: Number(categoryId),
+        userId: session.user.id,
+        type,
+      },
+    });
+
+    if (!category) {
+      return NextResponse.json(
+        { error: "Category not found" },
+        { status: 400 }
+      );
+    }
+
+    const updated = await prisma.transaction.updateMany({
+      where: {
+        id: Number(id),
+        userId: session.user.id,
+      },
+      data: {
+        title: title.trim(),
+        amount: Number(amount),
+        type,
+        categoryId: category.id,
+        date: new Date(date),
+      },
+    });
+
+    if (updated.count === 0) {
+      return NextResponse.json(
+        { error: "No transactions found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ message: "The transaction was successfully updated" });
+  } catch (error) {
+    console.error("PUT transaction error:", error);
+
+    return NextResponse.json(
+      { error: "Failed to edit transaction" },
+      { status: 500 }
+    );
+  }
+}
