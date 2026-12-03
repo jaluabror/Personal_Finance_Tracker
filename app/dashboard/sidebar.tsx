@@ -188,7 +188,6 @@ export default function Sidebar({
           >
             <PiggyBank className={iconClass} />
             {!collapsed && <span>Savings</span>}
-            <PiggyBank />
           </Link>
 
         <Link
