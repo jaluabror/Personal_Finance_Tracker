@@ -1,25 +1,79 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 // GET: Mengambil transaksi milik user yang login
 export async function GET() {
+   await connection();
+
   try {
     const session = await auth();
 
     if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
-    const transactions = await prisma.transaction.findMany({
-      where: { userId: session.user.id },
-      orderBy: { date: "desc" },
-      include: { category: true },
-    });
+    const [transactions, savingsEntries] = await Promise.all([
+      prisma.transaction.findMany({
+        where: { userId: session.user.id },
+        orderBy: { date: "desc" },
+        include: { category: true },
+      }),
 
-    return NextResponse.json(transactions);
+      prisma.savingsEntry.findMany({
+        where: {
+          account: {
+            userId: session.user.id,
+          },
+        },
+        include: {
+          account: {
+            select: { name: true },
+          },
+        },
+        orderBy: { date: "desc" },
+      }),
+    ]);
+
+    const normalTransactions = transactions.map((item) => ({
+      ...item,
+      source: "TRANSACTION",
+    }));
+
+    const savingsTransactions = savingsEntries.map((item) => ({
+      id: item.id,
+      title: item.title,
+      amount: item.amount,
+      type: "SAVINGS",
+      savingsType: item.type,
+      date: item.date,
+      createdAt: item.createdAt,
+      categoryId: null,
+      category: {
+        name:
+          item.type === "DEPOSIT"
+            ? "Savings Deposit"
+            : "Savings Withdrawal",
+      },
+      accountName: item.account.name,
+      source: "SAVINGS",
+    }));
+
+    const combined = [
+      ...normalTransactions,
+      ...savingsTransactions,
+    ].sort(
+      (a, b) =>
+        new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
+
+    return NextResponse.json(combined);
   } catch (error) {
     console.error("GET transactions error:", error);
+
     return NextResponse.json(
       { error: "Failed to process the transaction" },
       { status: 500 }
@@ -29,6 +83,7 @@ export async function GET() {
 
 // POST: Menambahkan transaksi baru
 export async function POST(request: Request) {
+  await connection();
   try {
     const session = await auth();
 
@@ -42,7 +97,7 @@ export async function POST(request: Request) {
     if (
       typeof title !== "string" ||
       !title.trim() ||
-      !["INCOME", "EXPENSE", "INVESTMENT", "SAVINGS"].includes(type) ||
+      !["INCOME", "EXPENSE", "INVESTMENT"].includes(type) ||
       !Number.isFinite(Number(amount)) ||
       Number(amount) <= 0 ||
       !Number.isInteger(Number(categoryId))
@@ -91,6 +146,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  await connection();
   try {
     const session = await auth();
 
@@ -136,6 +192,7 @@ export async function DELETE(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  await connection();
   try {
     const session = await auth();
 
@@ -153,7 +210,7 @@ export async function PUT(request: Request) {
       !Number.isInteger(Number(id)) ||
       typeof title !== "string" ||
       !title.trim() ||
-      !["INCOME", "EXPENSE", "INVESTMENT", "SAVINGS" ].includes(type) ||
+      !["INCOME", "EXPENSE", "INVESTMENT"].includes(type) ||
       !Number.isFinite(Number(amount)) ||
       Number(amount) <= 0 ||
       !Number.isInteger(Number(categoryId)) ||

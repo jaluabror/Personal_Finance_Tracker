@@ -67,6 +67,23 @@ export default async function DashboardPage() {
     },
   });
 
+  const savingsEntries = await prisma.savingsEntry.findMany({
+  where: {
+    account: {
+      userId: session.user.id,
+    },
+  },
+  include: {
+    account: {
+      select: {
+        name: true,
+      },
+    },
+  },
+  orderBy: {
+    date: "asc",
+  },
+});
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { name: true },
@@ -84,9 +101,14 @@ export default async function DashboardPage() {
   .filter((item) => item.type === "INVESTMENT")
   .reduce((total, item) => total + Number(item.amount), 0);
 
-  const savings = transactions
-  .filter((item) => item.type === "SAVINGS")
-  .reduce((total, item) => total + Number(item.amount), 0);
+  const savings = savingsEntries.reduce(
+  (total, item) =>
+    total +
+    (item.type === "DEPOSIT"
+      ? Number(item.amount)
+      : -Number(item.amount)),
+  0
+);
 
   const balance = income - expense - investment - savings;
 
@@ -119,9 +141,23 @@ export default async function DashboardPage() {
         investment: monthTransactions
       .filter((item) => item.type === "INVESTMENT")
       .reduce((total, item) => total + Number(item.amount), 0),
-      savings: monthTransactions
-        .filter((item) => item.type === "SAVINGS")
-        .reduce((total, item) => total + Number(item.amount), 0),
+      savings: savingsEntries
+  .filter((item) => {
+    const entryDate = new Date(item.date);
+
+    return (
+      entryDate.getMonth() === date.getMonth() &&
+      entryDate.getFullYear() === date.getFullYear()
+    );
+  })
+  .reduce(
+    (total, item) =>
+      total +
+      (item.type === "DEPOSIT"
+        ? Number(item.amount)
+        : -Number(item.amount)),
+    0
+  ),
           };
   });
 
@@ -180,7 +216,45 @@ export default async function DashboardPage() {
   });
 
 const monthlyInvestmentData = createMonthlyBreakdown("INVESTMENT");
-const monthlySavingsData = createMonthlyBreakdown("SAVINGS");
+const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
+  const date = new Date();
+  date.setDate(1);
+  date.setMonth(date.getMonth() - (11 - i));
+
+  const nextMonth = new Date(
+    date.getFullYear(),
+    date.getMonth() + 1,
+    1
+  );
+
+  const entries = savingsEntries.filter(
+    (item) => new Date(item.date) < nextMonth
+  );
+
+  const categories = entries.reduce((result, item) => {
+    const name = item.account.name;
+    const amount =
+      item.type === "DEPOSIT"
+        ? Number(item.amount)
+        : -Number(item.amount);
+
+    result[name] = (result[name] || 0) + amount;
+    return result;
+  }, {} as Record<string, number>);
+
+  return {
+    monthKey: `${date.getFullYear()}-${String(
+      date.getMonth() + 1
+    ).padStart(2, "0")}`,
+    monthLabel: date.toLocaleDateString("id-ID", {
+      month: "long",
+      year: "numeric",
+    }),
+    categories: Object.fromEntries(
+      Object.entries(categories).filter(([, amount]) => amount > 0)
+    ),
+  };
+});
   const recentTransactions = transactions.slice(0, 7);
   const monthlyExpenseData = Array.from({ length: 12 }, (_, i) => {
   const date = new Date();

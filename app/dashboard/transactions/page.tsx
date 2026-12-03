@@ -15,8 +15,7 @@ import {
 type TransactionType =
   | "INCOME"
   | "EXPENSE"
-  | "INVESTMENT"
-  | "SAVINGS";
+  | "INVESTMENT";
 
 type Category = {
   id: number;
@@ -33,27 +32,27 @@ type Transaction = {
   category: {
     name: string;
   };
+  source?: "TRANSACTION" | "SAVINGS";
+  savingsType?: "DEPOSIT" | "WITHDRAWAL";
+  accountName?: string;
 };
 
 const types: TransactionType[] = [
   "EXPENSE",
   "INCOME",
   "INVESTMENT",
-  "SAVINGS",
 ];
 
 const typeLabel: Record<TransactionType, string> = {
   INCOME: "Income",
   EXPENSE: "Expense",
   INVESTMENT: "Investment",
-  SAVINGS: "Savings",
 };
 
 const typeColor: Record<TransactionType, string> = {
   INCOME: "text-green-600 bg-green-100 dark:bg-green-900/40",
   EXPENSE: "text-red-600 bg-red-100 dark:bg-red-900/40",
   INVESTMENT: "text-blue-600 bg-blue-100 dark:bg-blue-900/40",
-  SAVINGS: "text-purple-600 bg-purple-100 dark:bg-purple-900/40",
 };
 
 const formatRupiah = (amount: number) =>
@@ -308,7 +307,7 @@ export default function TransactionsPage() {
                   <tbody>
                     {filteredTransactions.map((item) => (
                       <tr
-                        key={item.id}
+                        key={`${item.source}-${item.id}`}
                         className="border-b border-gray-100 last:border-0 dark:border-gray-800"
                       >
                         <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -318,45 +317,61 @@ export default function TransactionsPage() {
                             year: "numeric",
                           })}
                         </td>
+                       <td className="px-3 py-4 align-middle">
+                          <p className="font-semibold">{item.title}</p>
 
-                        <td className="px-3 py-4">
-                          <p className="font-semibold">
-                            {item.title}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            {item.category.name}
-                          </p>
+                          {item.source === "SAVINGS" ? (
+                            <p className="text-xs text-blue-500">
+                              {item.category.name} • {item.accountName}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-gray-500">
+                              {item.category.name}
+                            </p>
+                          )}
                         </td>
 
-                        <td className="px-3 py-4">
-                          <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${typeColor[item.type]}`}>
-                            {typeLabel[item.type]}
-                          </span>
-                        </td>
+               <td className="px-3 py-4 align-middle">
+  {item.source === "SAVINGS" ? (
+    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
+      item.savingsType === "DEPOSIT"
+        ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+        : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400"
+    }`}>
+      {item.savingsType === "DEPOSIT" ? "Deposit" : "Withdrawal"}
+    </span>
+  ) : (
+    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${typeColor[item.type]}`}>
+      {typeLabel[item.type]}
+    </span>
+  )}
+</td>
 
                         <td className="whitespace-nowrap px-3 py-4 text-sm font-semibold">
                           {formatRupiah(Number(item.amount))}
                         </td>
 
                         <td className="px-3 py-4">
-                          <div className="flex items-center gap-3">
-                            <Link
-                              href={`/dashboard/transactions/${item.id}/edit`}
-                              title="Edit"
-                              className="text-blue-600 hover:text-blue-800"
-                            >
-                              <Pencil size={17} />
-                            </Link>
+                          {item.source !== "SAVINGS" && (
+                            <div className="flex items-center gap-3">
+                              <Link
+                                href={`/dashboard/transactions/${item.id}/edit`}
+                                title="Edit"
+                                className="text-blue-600 hover:text-blue-800"
+                              >
+                                <Pencil size={17} />
+                              </Link>
 
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(item.id)}
-                              title="Delete"
-                              className="text-red-600 hover:text-red-800"
-                            >
-                              <Trash2 size={17} />
-                            </button>
-                          </div>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item.id)}
+                                title="Delete"
+                                className="text-red-600 hover:text-red-800"
+                              >
+                                <Trash2 size={17} />
+                              </button>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     ))}

@@ -16,6 +16,8 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
+  piggyBank,
+  PiggyBank,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
@@ -139,7 +141,7 @@ export default function Sidebar({
       <button
         onClick={() => setCollapsed(true)}
         title="Collapse Sidebar"
-        className="hidden h-10 w- shrink-0 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 md:flex"
+        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 md:flex"
       >
         <PanelLeftClose size={24} />
       </button>
@@ -177,6 +179,18 @@ export default function Sidebar({
             {!collapsed && <span>Transaction</span>}
           </Link>
 
+          <Link
+            href="/dashboard/savings"
+            onClick={() => setMobileOpen(false)}
+            title="Savings"
+            className={menuClass(
+              pathname.startsWith("/dashboard/savings")
+            )}
+          >
+            <PiggyBank className={iconClass} />
+            {!collapsed && <span>Savings</span>}
+          </Link>
+
         <Link
   href="/dashboard/profile"
   onClick={() => setMobileOpen(false)}
@@ -194,12 +208,12 @@ export default function Sidebar({
     className={`pt-3 text-x text-gray-400 ${
       collapsed ? "text-center" : "px-2"
     }`}
-    title="Personal Finance Tracker Version 1.0.0"
+    title="Personal Finance Tracker Version 1.1.0"
   >
     {collapsed ? "v1.0" : "Personal Finance Tracker"}
     {!collapsed && (
       <p className="mt-2 font-medium text-gray-500 dark:text-gray-500">
-        Version 1.0.0
+        Version 1.1.0
       </p>
     )}
   </div>

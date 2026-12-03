@@ -7,13 +7,13 @@ import { useParams, useRouter } from "next/navigation";
 type Category = {
   id: number;
   name: string;
-  type: "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS";
+  type: "INCOME" | "EXPENSE" | "INVESTMENT";
 };
 
 type Transaction = {
   title: string;
   amount: string;
-  type: "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS";
+  type: "INCOME" | "EXPENSE" | "INVESTMENT";
   categoryId: number;
   date: string;
 };
@@ -32,7 +32,7 @@ function EditTransactionForm() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [type, setType] = useState<"INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS">("EXPENSE");
+  const [type, setType] = useState<"INCOME" | "EXPENSE" | "INVESTMENT">("EXPENSE");
   const [categoryId, setCategoryId] = useState("");
   const [date, setDate] = useState("");
   const [error, setError] = useState("");
@@ -154,7 +154,7 @@ function EditTransactionForm() {
             <select
               value={type}
               onChange={(e) => {
-                const nextType = e.target.value as "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS";
+                const nextType = e.target.value as "INCOME" | "EXPENSE" | "INVESTMENT";
                 setType(nextType);
                 setCategoryId("");
               }}
@@ -163,7 +163,6 @@ function EditTransactionForm() {
               <option value="EXPENSE">Expense</option>
               <option value="INCOME">Income</option>
               <option value="INVESTMENT">Investment</option>
-              <option value="SAVINGS">Savings</option>
             </select>
           </div>
 

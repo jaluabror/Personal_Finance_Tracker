@@ -1,23 +1,20 @@
   "use client";
 
   import { useEffect, useState } from "react";
-  import { useRouter } from "next/navigation";
 
   type Category = {
     id: number;
     name: string;
-    type: "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS";
+    type: "INCOME" | "EXPENSE" | "INVESTMENT" ;
   };
 
   export default function NewTransactionPage() {
-    const router = useRouter();
 
     const [categories, setCategories] = useState<Category[]>([]);
     const [title, setTitle] = useState("");
     const [amount, setAmount] = useState("");
     const [type, setType] = useState<
-    "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS"
-  >("EXPENSE");
+    "INCOME" | "EXPENSE" | "INVESTMENT" >("EXPENSE");
     const [categoryId, setCategoryId] = useState("");
     const [date, setDate] = useState("");
       useEffect(() => {
@@ -41,8 +38,10 @@
   }, []);
 
     const filteredCategories = categories.filter(
-      (category) => category.type === type
-    );
+  (category) =>
+    category.type === type &&
+    ["INCOME", "EXPENSE", "INVESTMENT"].includes(category.type)
+);
 
     useEffect(() => {
       setCategoryId("");
@@ -126,7 +125,7 @@
                 value={type}
               onChange={(e) =>
               setType(
-                e.target.value as "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS"
+                e.target.value as "INCOME" | "EXPENSE" | "INVESTMENT"
               )
               }
                 className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 dark:placeholder:text-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -134,7 +133,6 @@
                 <option value="EXPENSE">Expense</option>
                 <option value="INCOME">Income</option>
                 <option value="INVESTMENT">Investment</option>
-                <option value="SAVINGS">Savings</option>
               </select>
             </div>
 
