@@ -16,7 +16,6 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
-  piggyBank,
   PiggyBank,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -189,6 +188,7 @@ export default function Sidebar({
           >
             <PiggyBank className={iconClass} />
             {!collapsed && <span>Savings</span>}
+            <PiggyBank />
           </Link>
 
         <Link
@@ -214,7 +214,7 @@ export default function Sidebar({
     {!collapsed && (
       <p className="mt-2 font-medium text-gray-500 dark:text-gray-500">
         Version 1.1.0
-      </p>
+      </p>  
     )}
   </div>
         {/* Bottom Menu */}
