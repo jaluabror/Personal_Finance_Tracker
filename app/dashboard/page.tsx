@@ -16,6 +16,7 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   Receipt,
+  Rocket,
 } from "lucide-react";
 import FinancialOverviewChart from "./financial-overview-chart";
 
@@ -313,8 +314,8 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
 
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900">
-              <CalendarDays size={17} />
-              Last 6 Months
+              Reach your financial goals with FinanceTrack
+              <Rocket  size={17} />
             </div>
           </div>
         </header>

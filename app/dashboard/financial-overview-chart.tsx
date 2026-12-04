@@ -349,7 +349,7 @@ export default function FinancialOverviewChart({
         title="Savings Breakdown"
         subtitle="Savings by category"
         data={monthlySavingsData}
-        emptyMessage="There is no savings data yet."
+        emptyMessage="There is no savings data yet"
       />
     </>
   );

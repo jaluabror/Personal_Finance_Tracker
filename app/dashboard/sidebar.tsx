@@ -16,7 +16,7 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
-  PiggyBank,
+  HandCoins,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
@@ -186,7 +186,7 @@ export default function Sidebar({
               pathname.startsWith("/dashboard/savings")
             )}
           >
-            <PiggyBank className={iconClass} />
+            <HandCoins className={iconClass} />
             {!collapsed && <span>Savings</span>}
           </Link>
 

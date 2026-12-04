@@ -15,7 +15,8 @@ import {
 type TransactionType =
   | "INCOME"
   | "EXPENSE"
-  | "INVESTMENT";
+  | "INVESTMENT"
+  | "SAVINGS";
 
 type Category = {
   id: number;
@@ -37,22 +38,21 @@ type Transaction = {
   accountName?: string;
 };
 
-const types: TransactionType[] = [
-  "EXPENSE",
-  "INCOME",
-  "INVESTMENT",
-];
+const types: TransactionType[] = ["INCOME", "EXPENSE", "INVESTMENT"];
+const filterTypes: TransactionType[] = ["INCOME", "EXPENSE", "INVESTMENT", "SAVINGS"];
 
 const typeLabel: Record<TransactionType, string> = {
   INCOME: "Income",
   EXPENSE: "Expense",
   INVESTMENT: "Investment",
+  SAVINGS: "Savings",
 };
 
 const typeColor: Record<TransactionType, string> = {
   INCOME: "text-green-600 bg-green-100 dark:bg-green-900/40",
   EXPENSE: "text-red-600 bg-red-100 dark:bg-red-900/40",
   INVESTMENT: "text-blue-600 bg-blue-100 dark:bg-blue-900/40",
+  SAVINGS: "text-purple-600 bg-purple-100 dark:bg-purple-900/40",
 };
 
 const formatRupiah = (amount: number) =>
@@ -179,16 +179,16 @@ export default function TransactionsPage() {
 
       await loadTransactions();
 
-      setSuccess("Transaksi berhasil ditambahkan!");
+      setSuccess("The transaction was successfully added!");
     } catch {
-      setError("Terjadi kesalahan. Coba lagi.");
+      setError("An error occurred. Please try again.");
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDelete(id: number) {
-    if (!confirm("Yakin mau hapus transaksi ini?")) return;
+    if (!confirm("Are you sure you want to delete this transaction?")) return;
 
     try {
       const res = await fetch("/api/transactions", {
@@ -204,10 +204,10 @@ export default function TransactionsPage() {
           prev.filter((item) => item.id !== id)
         );
       } else {
-        alert("Gagal menghapus transaksi");
+        alert("Failed to delete transaction");
       }
     } catch {
-      alert("Terjadi kesalahan saat menghapus transaksi");
+      alert("An error occurred while deleting the transaction");
     }
   }
 
@@ -266,11 +266,11 @@ export default function TransactionsPage() {
                 className="rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               >
                 <option value="ALL">All Types</option>
-                {types.map((item) => (
-                  <option key={item} value={item}>
-                    {typeLabel[item]}
-                  </option>
-                ))}
+                  {filterTypes.map((item) => (
+                    <option key={item} value={item}>
+                      {typeLabel[item]}
+                    </option>
+                  ))}
               </select>
             </div>
 
@@ -288,7 +288,7 @@ export default function TransactionsPage() {
                   No transactions found
                 </p>
                 <p className="mt-1 text-sm text-gray-500">
-                  Coba ubah pencarian atau tambahkan transaksi baru.
+                  Try changing your search or adding a new transaction
                 </p>
               </div>
             ) : (

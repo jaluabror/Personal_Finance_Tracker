@@ -3,13 +3,13 @@
 
 import { useEffect, useState } from "react";
 import {
-  PiggyBank,
   Plus,
   ArrowDownToLine,
   ArrowUpFromLine,
   Wallet,
   History,
   X,
+  HandCoins,
 } from "lucide-react";
 
 type SavingsAccount = {
@@ -208,7 +208,7 @@ export default function SavingsPage() {
           className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
         >
           <Plus size={18} />
-          Tambah Rekening
+          Add Account
         </button>
       </div>
 
@@ -226,12 +226,12 @@ export default function SavingsPage() {
           onSubmit={createAccount}
           className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
         >
-          <h2 className="font-semibold">Rekening Tabungan Baru</h2>
+          <h2 className="font-semibold">New Savings Account</h2>
 
           <input
             value={accountName}
             onChange={(e) => setAccountName(e.target.value)}
-            placeholder="Contoh: Tabungan Liburan"
+            placeholder="Example: Vacation Savings"
             maxLength={100}
             required
             className="w-full rounded-xl border border-gray-200 bg-transparent px-4 py-3 outline-none focus:border-blue-500 dark:border-gray-700"
@@ -242,14 +242,14 @@ export default function SavingsPage() {
               disabled={saving}
               className="rounded-xl bg-blue-600 px-5 py-2.5 text-white disabled:opacity-50"
             >
-              {saving ? "Menyimpan..." : "Simpan"}
+              {saving ? "Saving..." : "Save Account"}
             </button>
             <button
               type="button"
               onClick={() => setShowAccountForm(false)}
               className="rounded-xl bg-gray-100 px-5 py-2.5 dark:bg-gray-800"
             >
-              Batal
+              Cancel
             </button>
           </div>
         </form>
@@ -257,10 +257,10 @@ export default function SavingsPage() {
 
       {accounts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 p-10 text-center dark:border-gray-700">
-          <PiggyBank className="mx-auto mb-3 text-blue-500" size={42} />
-          <h2 className="font-semibold">Belum ada rekening tabungan</h2>
+          <HandCoins className="mx-auto mb-3 text-blue-500" size={42} />
+          <h2 className="font-semibold">No savings accounts yet</h2>
           <p className="mt-2 text-sm text-gray-500">
-            Buat rekening pertama lu untuk mulai menabung.
+            Create your first account to start saving
           </p>
         </div>
       ) : (
@@ -283,7 +283,7 @@ export default function SavingsPage() {
                   <span className="font-semibold">{account.name}</span>
                 </div>
 
-                <p className="text-sm text-gray-500">Saldo sekarang</p>
+                <p className="text-sm text-gray-500">Current Balance</p>
                 <p className="mt-1 text-xl font-bold">
                   {formatRupiah(Number(account.balance))}
                 </p>
@@ -295,7 +295,7 @@ export default function SavingsPage() {
             <>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl bg-white p-5 dark:bg-gray-900">
-                  <p className="text-sm text-gray-500">Saldo</p>
+                  <p className="text-sm text-gray-500">Balance</p>
                   <p className="mt-2 text-xl font-bold">
                     {formatRupiah(Number(selectedAccount.balance))}
                   </p>
@@ -309,7 +309,7 @@ export default function SavingsPage() {
                 </div>
 
                 <div className="rounded-2xl bg-white p-5 dark:bg-gray-900">
-                  <p className="text-sm text-gray-500">Total Penarikan</p>
+                  <p className="text-sm text-gray-500">Total Withdrawal</p>
                   <p className="mt-2 text-xl font-bold text-red-500">
                     {formatRupiah(Number(selectedAccount.totalWithdrawal))}
                   </p>
@@ -320,7 +320,7 @@ export default function SavingsPage() {
                 onSubmit={createEntry}
                 className="space-y-5 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
               >
-                <h2 className="font-semibold">Transaksi Tabungan</h2>
+                <h2 className="font-semibold">Savings Account Transactions</h2>
 
                 <div className="flex gap-2">
                   <button
@@ -372,7 +372,7 @@ export default function SavingsPage() {
                         const raw = e.target.value.replace(/\D/g, "");
                         setAmount(raw);
                     }}
-                    placeholder="Nominal (Rp)"
+                    placeholder="Amount (Rp)"
                     required
                     className="rounded-xl border border-gray-200 bg-transparent px-4 py-3 outline-none focus:border-blue-500 dark:border-gray-700"
                     />
@@ -382,19 +382,19 @@ export default function SavingsPage() {
                   disabled={saving}
                   className="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {saving ? "Memproses..." : "Simpan Transaksi"}
+                  {saving ? "Processing..." : "Save Transaction"}
                 </button>
               </form>
 
               <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
                 <div className="flex items-center gap-2 border-b border-gray-200 p-5 dark:border-gray-800">
                   <History size={20} />
-                  <h2 className="font-semibold">Riwayat Transaksi</h2>
+                  <h2 className="font-semibold">Transaction History</h2>
                 </div>
 
                 {entries.length === 0 ? (
                   <p className="p-8 text-center text-sm text-gray-500">
-                    Belum ada transaksi di rekening ini.
+                    There are no transactions on this account yet
                   </p>
                 ) : (
                   <div className="divide-y divide-gray-100 dark:divide-gray-800">
