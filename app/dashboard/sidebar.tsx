@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "./language-context";
 
 const ICON_SIZE = 22;
 
@@ -31,6 +32,7 @@ export default function Sidebar({
 
   const pathname = usePathname();
 
+  const { language, setLanguage, t } = useLanguage();
   const [dark, setDark] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -76,6 +78,7 @@ export default function Sidebar({
         ? "bg-blue-600 text-white shadow-md shadow-blue-200 dark:shadow-none"
         : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
     }`;
+    
 
   return (
     <>
@@ -151,7 +154,7 @@ export default function Sidebar({
         {/* Main Menu */}
         {!collapsed && (
           <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
-            Main Menu
+            {t("mainMenu")}
           </p>
         )}
 
@@ -163,7 +166,7 @@ export default function Sidebar({
             className={menuClass(pathname === "/dashboard")}
           >
             <LayoutGrid className={iconClass} />
-            {!collapsed && <span>Dashboard</span>}
+            {!collapsed && <span>{t("dashboard")}</span>}
           </Link>
 
           <Link
@@ -175,7 +178,7 @@ export default function Sidebar({
             )}
           >
             <CreditCard className={iconClass} />
-            {!collapsed && <span>Transaction</span>}
+            {!collapsed && <span>{t("transactions")}</span>}
           </Link>
 
           <Link
@@ -187,7 +190,7 @@ export default function Sidebar({
             )}
           >
             <HandCoins className={iconClass} />
-            {!collapsed && <span>Savings</span>}
+            {!collapsed && <span>{t("savings")}</span>}
           </Link>
 
         <Link
@@ -199,7 +202,7 @@ export default function Sidebar({
   
     <User className={iconClass} />
     
-  {!collapsed && <span>Account</span>}
+  {!collapsed && <span>{t("account")}</span>}
 </Link>
         </nav>
  {/* App Version */}
@@ -207,17 +210,31 @@ export default function Sidebar({
     className={`pt-3 text-x text-gray-400 ${
       collapsed ? "text-center" : "px-2"
     }`}
-    title="Personal Finance Tracker Version 1.1.0"
+    title="Personal Finance Tracker Version 1.2.0"
   >
     {collapsed ? "v1.0" : "Personal Finance Tracker"}
     {!collapsed && (
       <p className="mt-2 font-medium text-gray-500 dark:text-gray-500">
-        Version 1.1.0
+        Version 1.2.0
       </p>  
     )}
   </div>
         {/* Bottom Menu */}
         <div className="mt-auto space-y-2 border-t border-gray-200 pt-5 dark:border-gray-800">
+  <button
+    onClick={() => setLanguage(language === "id" ? "en" : "id")}
+    title="Change Language"
+    className={menuClass(false)}
+  >
+   <span className="text-sm font-bold">
+  {language === "id" ? "ID" : "EN"}
+  </span>
+    {!collapsed && (
+      <span>
+        {language === "id" ? "Bahasa Indonesia" : "English"}
+      </span>
+    )}
+  </button>
           <button
             onClick={toggleTheme}
             title={dark ? "Light Mode" : "Dark Mode"}
@@ -229,8 +246,11 @@ export default function Sidebar({
               <Moon className={iconClass} />
             )}
             {!collapsed && (
-              <span>{dark ? "Light Mode" : "Dark Mode"}</span>
-            )}
+  <span>{dark
+    ? (language === "id" ? "Mode Terang" : "Light Mode")
+    : (language === "id" ? "Mode Gelap" : "Dark Mode")}
+  </span>
+)}
           </button>
 
           <button
@@ -239,7 +259,7 @@ export default function Sidebar({
             className={`${menuClass(false)} text-red-500 hover:bg-red-50 dark:hover:bg-red-950`}
           >
             <LogOut className={iconClass} />
-            {!collapsed && <span>Logout</span>}
+            {!collapsed && <span>{t("logout")}</span>}
           </button>
         </div>
       

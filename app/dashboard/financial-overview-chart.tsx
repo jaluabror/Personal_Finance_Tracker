@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import T from "./translated-text";
+import type { ReactNode } from "react";
 
 type MonthlyData = {
   month: string;
@@ -25,10 +27,10 @@ type Props = {
 };
 
 const periods = [
-  { label: "1 Month", value: 1 },
-  { label: "3 Month", value: 3 },
-  { label: "6 Month", value: 6 },
-  { label: "1 Year", value: 12 },
+  { label: "1 Bulan", en: "1 Month", value: 1 },
+  { label: "3 Bulan", en: "3 Months", value: 3 },
+  { label: "6 Bulan", en: "6 Months", value: 6 },
+  { label: "1 Tahun", en: "1 Year", value: 12 },
 ];
 
 const chartColors = [
@@ -63,10 +65,10 @@ function BreakdownChart({
   data,
   emptyMessage,
 }: {
-  title: string;
-  subtitle: string;
+  title: ReactNode;
+  subtitle: ReactNode;
   data: BreakdownMonth[];
-  emptyMessage: string;
+  emptyMessage: ReactNode;
 }) {
   const [selectedMonth, setSelectedMonth] = useState(
     data[data.length - 1]?.monthKey ?? ""
@@ -128,7 +130,9 @@ function BreakdownChart({
         style={donutStyle}
       >
         <div className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-white dark:bg-gray-900">
-          <span className="text-xs text-gray-500">Total</span>
+          <span className="text-xs text-gray-500">
+            <T id="Total" en="Total" />
+          </span>
           <span className="mt-1 text-lg font-bold">
             {formatShort(total)}
           </span>
@@ -220,20 +224,22 @@ export default function FinancialOverviewChart({
   );
 
   const chartItems = [
-    { label: "Income", key: "income" as const, color: "bg-blue-600" },
-    { label: "Expense", key: "expense" as const, color: "bg-gray-800 dark:bg-gray-400" },
-    { label: "Investment", key: "investment" as const, color: "bg-purple-600" },
-    { label: "Savings", key: "savings" as const, color: "bg-yellow-500" },
-  ];
+  { label: "Pendapatan", en: "Income", key: "income" as const, color: "bg-blue-600" },
+  { label: "Pengeluaran", en: "Expense", key: "expense" as const, color: "bg-gray-800 dark:bg-gray-400" },
+  { label: "Investasi", en: "Investment", key: "investment" as const, color: "bg-purple-600" },
+  { label: "Tabungan", en: "Savings", key: "savings" as const, color: "bg-yellow-500" },
+];
 
   return (
     <>
       <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-7 xl:col-span-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold">Financial Overview</h2>
+            <h2 className="text-lg font-bold">
+              <T id="Ringkasan Keuangan" en="Financial Overview" />
+            </h2>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Income, expenses, investment and savings over time
+              <T id="Pendapatan, pengeluaran, investasi, dan tabungan over time" en="Income, expenses, investment and savings over time" />
             </p>
           </div>
 
@@ -248,7 +254,7 @@ export default function FinancialOverviewChart({
                     : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                 }`}
               >
-                {item.label}
+                <T id={item.label} en={item.en} />
               </button>
             ))}
           </div>
@@ -258,7 +264,7 @@ export default function FinancialOverviewChart({
           {chartItems.map((item) => (
             <span key={item.key} className="flex items-center gap-2">
               <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
-              {item.label}
+              <T id={item.label} en={item.en} />  
             </span>
           ))}
         </div>
@@ -302,28 +308,36 @@ export default function FinancialOverviewChart({
 
         <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
           <div className="rounded-xl bg-blue-50 p-4 dark:bg-blue-950/40">
-            <p className="text-xs text-gray-500 dark:text-gray-400">Total Income</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              <T id="Total Pendapatan" en="Total Income" />
+            </p>
             <p className="mt-1 break-words text-lg font-bold text-blue-600">
               {formatShort(totalIncome)}
             </p>
           </div>
 
           <div className="rounded-xl bg-gray-100 p-4 dark:bg-gray-800">
-            <p className="text-xs text-gray-500 dark:text-gray-400">Total Expense</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              <T id="Total Pengeluaran" en="Total Expense" />
+            </p>
             <p className="mt-1 break-words text-lg font-bold">
               {formatShort(totalExpense)}
             </p>
           </div>
 
           <div className="rounded-xl bg-purple-50 p-4 dark:bg-purple-950/40">
-            <p className="text-xs text-gray-500 dark:text-gray-400">Total Investment</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              <T id="Total Investasi" en="Total Investment" />
+            </p>
             <p className="mt-1 break-words text-lg font-bold text-purple-600">
               {formatShort(totalInvestment)}
             </p>
           </div>
 
           <div className="rounded-xl bg-yellow-50 p-4 dark:bg-yellow-950/40">
-            <p className="text-xs text-gray-500 dark:text-gray-400">Total Savings</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              <T id="Total Tabungan" en="Total Savings" />
+            </p>
             <p className="mt-1 break-words text-lg font-bold text-yellow-600">
               {formatShort(totalSavings)}
             </p>
@@ -332,24 +346,24 @@ export default function FinancialOverviewChart({
       </div>
 
       <BreakdownChart
-        title="Expense Breakdown"
-        subtitle="Expenses by category"
+        title={<T id="Pemecahan Pengeluaran" en="Expense Breakdown" />}
+        subtitle={<T id="Pengeluaran berdasarkan kategori" en="Expenses by category" />}
         data={monthlyExpenseData}
-        emptyMessage="There is no spending data yet"
+        emptyMessage={<T id="Tidak ada data pengeluaran" en="There is no spending data yet" />}
       />
 
       <BreakdownChart
-        title="Investment Breakdown"
-        subtitle="Investments by category"
+        title={<T id="Pemecahan Investasi" en="Investment Breakdown" />}
+        subtitle={<T id="Investasi berdasarkan kategori" en="Investments by category" />}
         data={monthlyInvestmentData}
-        emptyMessage="There is no investment data yet"
+        emptyMessage={<T id="Tidak ada data investasi" en="There is no investment data yet" />}
       />
 
       <BreakdownChart
-        title="Savings Breakdown"
-        subtitle="Savings by category"
+        title={<T id="Pemecahan Tabungan" en="Savings Breakdown" />}
+        subtitle={<T id="Tabungan berdasarkan kategori" en="Savings by category" />}
         data={monthlySavingsData}
-        emptyMessage="There is no savings data yet"
+        emptyMessage={<T id="Tidak ada data tabungan" en="There is no savings data yet" />} 
       />
     </>
   );

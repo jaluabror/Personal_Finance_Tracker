@@ -2,19 +2,21 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "../language-context";
 
 export default function ProfileForm({
   initialName,
   email: initialEmail,
-  // initialImage,
 }: {
   initialName: string;
   email: string;
   initialImage: string;
 }) {
+  const { language } = useLanguage();
+  const idLang = language === "id";
+
   const [name, setName] = useState(initialName);
   const [email] = useState(initialEmail);
-  // const [image] = useState(initialImage);
   const [editing, setEditing] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -44,15 +46,22 @@ export default function ProfileForm({
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage(data.message || "Failed to update profile");
+        setMessage(
+          data.message ||
+            (idLang ? "Gagal memperbarui profil" : "Failed to update profile")
+        );
         return;
       }
 
       setName(data.user.name || "");
-      setMessage(data.message);
+      setMessage(
+        idLang ? "Profil berhasil diperbarui" : "Profile updated successfully"
+      );
       setEditing(false);
     } catch {
-      setMessage("Failed to contact server");
+      setMessage(
+        idLang ? "Gagal menghubungi server" : "Failed to contact server"
+      );
     } finally {
       setLoading(false);
     }
@@ -63,12 +72,20 @@ export default function ProfileForm({
     setPasswordMessage("");
 
     if (newPassword !== confirmPassword) {
-      setPasswordMessage("Password confirmation does not match");
+      setPasswordMessage(
+        idLang
+          ? "Konfirmasi password tidak cocok"
+          : "Password confirmation does not match"
+      );
       return;
     }
 
     if (newPassword.length < 8) {
-      setPasswordMessage("Password must be at least 8 characters");
+      setPasswordMessage(
+        idLang
+          ? "Password minimal 8 karakter"
+          : "Password must be at least 8 characters"
+      );
       return;
     }
 
@@ -84,16 +101,23 @@ export default function ProfileForm({
       const data = await res.json();
 
       if (!res.ok) {
-        setPasswordMessage(data.message || "Failed to change password");
+        setPasswordMessage(
+          data.message ||
+            (idLang ? "Gagal mengubah password" : "Failed to change password")
+        );
         return;
       }
 
-      setPasswordMessage(data.message);
+      setPasswordMessage(
+        idLang ? "Password berhasil diubah" : "Password changed successfully"
+      );
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch {
-      setPasswordMessage("Failed to contact server");
+      setPasswordMessage(
+        idLang ? "Gagal menghubungi server" : "Failed to contact server"
+      );
     } finally {
       setPasswordLoading(false);
     }
@@ -102,12 +126,14 @@ export default function ProfileForm({
   return (
     <div className="space-y-8">
       <section className="space-y-5">
-        <h2 className="text-lg font-bold">Account Information</h2>
+        <h2 className="text-lg font-bold">
+          {idLang ? "Informasi Akun" : "Account Information"}
+        </h2>
 
         <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-600 dark:bg-blue-950">
-              {name.charAt(0).toUpperCase() || "U"}
-            </div>
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-600 dark:bg-blue-950">
+            {name.charAt(0).toUpperCase() || "U"}
+          </div>
           <div>
             <p className="font-semibold">{name || "User"}</p>
             <p className="text-sm text-gray-500">{email}</p>
@@ -119,12 +145,12 @@ export default function ProfileForm({
             onClick={() => setEditing(true)}
             className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
           >
-            Edit Profile
+            {idLang ? "Edit Profil" : "Edit Profile"}
           </button>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label>Full Name</label>
+              <label>{idLang ? "Nama Lengkap" : "Full Name"}</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -142,7 +168,9 @@ export default function ProfileForm({
                 className={`${inputClass} cursor-not-allowed opacity-60`}
               />
               <p className="mt-1 text-xs text-gray-500">
-                Email changes will require verification
+                {idLang
+                  ? "Perubahan email memerlukan verifikasi"
+                  : "Email changes will require verification"}
               </p>
             </div>
 
@@ -151,7 +179,13 @@ export default function ProfileForm({
                 disabled={loading}
                 className="rounded-lg bg-blue-600 px-5 py-2 text-white disabled:opacity-50"
               >
-                {loading ? "Saving..." : "Save Changes"}
+                {loading
+                  ? idLang
+                    ? "Menyimpan..."
+                    : "Saving..."
+                  : idLang
+                    ? "Simpan Perubahan"
+                    : "Save Changes"}
               </button>
 
               <button
@@ -163,7 +197,7 @@ export default function ProfileForm({
                 }}
                 className="rounded-lg bg-gray-500 px-5 py-2 text-white"
               >
-                Cancel
+                {idLang ? "Batal" : "Cancel"}
               </button>
             </div>
           </form>
@@ -176,13 +210,17 @@ export default function ProfileForm({
 
       <section className="space-y-5">
         <div>
-          <h2 className="text-lg font-bold">Change Password</h2>
-          <p className="text-sm text-gray-500">Minimum 8 characters.</p>
+          <h2 className="text-lg font-bold">
+            {idLang ? "Ubah Password" : "Change Password"}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {idLang ? "Minimal 8 karakter." : "Minimum 8 characters."}
+          </p>
         </div>
 
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           <div>
-            <label>Current Password</label>
+            <label>{idLang ? "Password Saat Ini" : "Current Password"}</label>
             <input
               type="password"
               value={currentPassword}
@@ -193,7 +231,7 @@ export default function ProfileForm({
           </div>
 
           <div>
-            <label>New Password</label>
+            <label>{idLang ? "Password Baru" : "New Password"}</label>
             <input
               type="password"
               value={newPassword}
@@ -205,7 +243,9 @@ export default function ProfileForm({
           </div>
 
           <div>
-            <label>Confirm New Password</label>
+            <label>
+              {idLang ? "Konfirmasi Password Baru" : "Confirm New Password"}
+            </label>
             <input
               type="password"
               value={confirmPassword}
@@ -220,7 +260,13 @@ export default function ProfileForm({
             disabled={passwordLoading}
             className="rounded-lg bg-blue-600 px-5 py-2 text-white disabled:opacity-50"
           >
-            {passwordLoading ? "Processing..." : "Change Password"}
+            {passwordLoading
+              ? idLang
+                ? "Memproses..."
+                : "Processing..."
+              : idLang
+                ? "Ubah Password"
+                : "Change Password"}
           </button>
         </form>
 

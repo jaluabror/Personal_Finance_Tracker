@@ -19,6 +19,7 @@ import {
   Rocket,
 } from "lucide-react";
 import FinancialOverviewChart from "./financial-overview-chart";
+import T from "./translated-text";
 
 const formatRupiah = (amount: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -302,19 +303,19 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Overview / All Reports
+            <T id="Ringkasan" en="Overview" /> / <T id="Semua Laporan" en="All Reports" />
             </p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">
-              Financial Overview
+            <T id="Ringkasan Keuangan" en="Financial Overview" />
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Welcome back, {user?.name || session.user.email}
+              <T id="Selamat datang kembali" en="Welcome back" />, {user?.name || session.user.email}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900">
-              Reach your financial goals with FinanceTrack
+              <T id="Gapai tujuan keuangan kamu dengan FinanceTrack" en="Reach your financial goals with FinanceTrack" />
               <Rocket  size={17} />
             </div>
           </div>
@@ -328,12 +329,12 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
                 <Wallet size={23} />
               </div>
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs">
-                Total Balance
+                <T id="Total Saldo" en="Total Balance" />
               </span>
             </div>
 
             <p className="mt-6 text-sm text-blue-100">
-              Your current balance
+              <T id="Saldo saat ini" en="Your current balance" />
             </p>
             <h2 className="mt-2 break-words text-2xl font-bold md:text-3xl">
               {formatRupiah(balance)}
@@ -346,12 +347,12 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
                 <TrendingUp size={23} />
               </div>
               <span className="rounded-full bg-green-50 px-3 py-1 text-xs text-green-600 dark:bg-green-950">
-                Income
+                <T id="Pendapatan" en="Income" />
               </span>
             </div>
 
             <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">
-              Total income
+              <T id="Total pendapatan" en="Total income" />
             </p>
             <h2 className="mt-2 break-words text-2xl font-bold md:text-3xl">
               {formatRupiah(income)}
@@ -364,12 +365,12 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
                 <TrendingDown size={23} />
               </div>
               <span className="rounded-full bg-red-50 px-3 py-1 text-xs text-red-600 dark:bg-red-950">
-                Expense
+                <T id="Pengeluaran" en="Expense" />
               </span>
             </div>
 
             <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">
-              Total expenses
+              <T id="Total pengeluaran" en="Total expenses" />
             </p>
             <h2 className="mt-2 break-words text-2xl font-bold md:text-3xl">
               {formatRupiah(expense)}
@@ -383,11 +384,11 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
       <TrendingUp size={23} />
     </div>
     <span className="rounded-full bg-purple-50 px-3 py-1 text-xs text-purple-600 dark:bg-purple-950">
-      Investment
+      <T id="Investasi" en="Investment" />
     </span>
   </div>
   <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">
-    Total investment
+    <T id="Total investasi" en="Total investment" />
   </p>
   <h2 className="mt-2 break-words text-2xl font-bold md:text-3xl">
     {formatRupiah(investment)}
@@ -401,11 +402,11 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
       <Wallet size={23} />
     </div>
     <span className="rounded-full bg-yellow-50 px-3 py-1 text-xs text-yellow-600 dark:bg-yellow-950">
-      Savings
+      <T id="Tabungan" en="Savings" />
     </span>
   </div>
   <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">
-    Total savings
+    <T id="Total tabungan" en="Total savings" />
   </p>
   <h2 className="mt-2 break-words text-2xl font-bold md:text-3xl">
     {formatRupiah(savings)}
@@ -429,9 +430,11 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
           <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-7">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Income Sources</h2>
+                <h2 className="text-lg font-bold">
+                  <T id="Sumber Pendapatan" en="Income Sources" />
+                </h2>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Income by category
+                  <T id="Pendapatan berdasarkan kategori" en="Income by category" />
                 </p>
               </div>
               <TrendingUp className="text-blue-600" size={23} />
@@ -440,7 +443,7 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
             <div className="mt-6 space-y-5">
               {incomeBreakdown.length === 0 ? (
                 <p className="text-sm text-gray-500">
-                  No income data yet
+                  <T id="Belum ada data pendapatan" en="No income data yet" />
                 </p>
               ) : (
                 incomeBreakdown.slice(0, 6).map((item, index) => (
@@ -475,10 +478,10 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold">
-                  Financial Balance
+                  <T id="Saldo Keuangan" en="Financial Balance" />
                 </h2>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Your income and expense summary
+                  <T id="Ringkasan pendapatan dan pengeluaran" en="Your income and expense summary" />
                 </p>
               </div>
               <ChartNoAxesCombined className="text-blue-600" size={24} />
@@ -517,13 +520,13 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
 
             <div className="mt-8 rounded-xl bg-blue-50 p-5 dark:bg-blue-950/40">
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Net Financial Balance
+                <T id="Saldo Keuangan Bersih" en="Net Financial Balance" />
               </p>
               <p className="mt-2 break-words text-2xl font-bold text-blue-600">
                 {formatRupiah(balance)}
               </p>
               <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                Total income minus total expense, Investment and Savings
+                {<T id="Total pendapatan dikurangi total pengeluaran, Investasi, dan Tabungan" en="Total income minus total expense, Investment and Savings" />}
               </p>
             </div>
           </div>
@@ -533,9 +536,11 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
 <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-7">
   <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h2 className="text-lg font-bold">Recent Transactions</h2>
+      <h2 className="text-lg font-bold">
+        <T id="Transaksi Terkini" en="Recent Transactions" />
+      </h2>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        Your latest financial activity
+        <T id="Aktivitas keuangan terbaru kamu" en="Your latest financial activity" />
       </p>
     </div>
 
@@ -543,16 +548,18 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
       href="/dashboard/transactions"
       className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
     >
-      View All Transactions
+      <T id="Lihat Semua Transaksi" en="View All Transactions" />
     </Link>
   </div>
 
   {recentTransactions.length === 0 ? (
     <div className="py-12 text-center">
       <Receipt size={36} className="mx-auto text-gray-400" />
-      <p className="mt-3 font-medium">No transactions yet</p>
+      <p className="mt-3 font-medium">
+        <T id="Belum ada transaksi" en="No transactions yet" />
+      </p>
       <p className="mt-1 text-sm text-gray-500">
-        Add your first transaction
+        <T id="Tambahkan transaksi pertama kamu" en="Add your first transaction" />
       </p>
     </div>
   ) : (
