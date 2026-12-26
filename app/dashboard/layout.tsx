@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { Suspense } from "react";
 import { LanguageProvider } from "./language-context";
+import { connection } from "next/server";
 
 async function SidebarWithProfile() {
   const session = await auth();
@@ -17,11 +18,12 @@ async function SidebarWithProfile() {
   return <Sidebar profileImage={user?.image || ""} />;
 }
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await connection();
   return (
     <LanguageProvider>
       <div className="flex min-h-screen bg-gray-100 dark:bg-gray-900">

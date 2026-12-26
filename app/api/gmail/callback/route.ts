@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   await connection();
 
   const baseUrl =
-    process.env.AUTH_URL || "http://localhost:3000";
+  process.env.NEXTAUTH_URL || "http://localhost:3000";
 
   const redirect = (path: string) =>
     NextResponse.redirect(new URL(path, baseUrl));
@@ -100,8 +100,10 @@ export async function GET(request: NextRequest) {
  } catch (error) {
   console.error("GMAIL CALLBACK ERROR:", error);
 
-  return NextResponse.redirect(
-    new URL("/dashboard/settings?gmail=error", request.url)
-  );
+  const appUrl = process.env.NEXTAUTH_URL!;
+
+return NextResponse.redirect(
+  new URL("/dashboard/settings", appUrl)
+);
 }
 }
