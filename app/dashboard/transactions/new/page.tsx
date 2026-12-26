@@ -60,8 +60,9 @@ function getCategoryIcon(name: string) {
     color: "text-gray-500 bg-gray-100 dark:bg-gray-700",
   };
 }
-
+  
 export default function NewTransactionPage() {
+  
   const { language } = useLanguage();
   const id = language === "id";
 
