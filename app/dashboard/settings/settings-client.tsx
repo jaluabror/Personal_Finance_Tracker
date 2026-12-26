@@ -134,14 +134,24 @@ async function scanGmail() {
   setMessage("");
 
   try {
-    const response = await fetch("/api/gmail/scan");
+    const response = await fetch("/api/gmail/scan", {
+      method: "GET",
+      cache: "no-store",
+    });
+
     const data = await response.json();
 
-    if (!response.ok) throw new Error(t.scanFailed);
+    if (!response.ok) {
+      throw new Error(data.error || `HTTP ${response.status}`);
+    }
 
-    setMessage(t.scanDone(data.scanned, data.saved));
-  } catch {
-    setMessage(t.scanError);
+    setMessage(
+      `Scan selesai! ${data.scanned} diperiksa, ${data.saved} tersimpan, ${data.skipped} dilewati, ${data.duplicates} duplikat.`
+    );
+  } catch (error) {
+    setMessage(
+      error instanceof Error ? error.message : "Scan gagal"
+    );
   } finally {
     setScanning(false);
   }
