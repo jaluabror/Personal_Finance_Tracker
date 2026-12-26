@@ -22,8 +22,7 @@ export async function POST(
     const { id } = await params;
     const userId = session.user.id;
 
-    const result = await prisma.$transaction(
-  async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const pending = await tx.pendingGmailTransaction.findFirst({
         where: { id, userId, status: "PENDING" },
       });
@@ -36,8 +35,31 @@ export async function POST(
         throw new Error("Data transaksi belum lengkap");
       }
 
-      const categoryName =
-        pending.type === "EXPENSE" ? "Lainnya" : "Lainnya";
+      const merchant = pending.merchant.toLowerCase();
+
+let categoryName = "Lainnya";
+
+if (
+  /bakmi|mie|ayam|roti|kopi|resto|restaurant|warung|food|cafe|kedai/.test(merchant)
+) {
+  categoryName = "Makanan";
+} else if (
+/grab|gojek|uber|bluebird|taxi|bus|kereta|mrt|krl|transjakarta|ojek|toll|e-toll|pertamina|shell|bp|spbu|bensin|bbm|parkir|parking membership/.test(merchant)
+) {
+  categoryName = "Transportasi";
+} else if (
+  /alfamart|indomaret|supermarket|minimarket|hypermart|transmart|lottemart|giant|carrefour|mall|tokopedia|shopee|lazada|blibli|bukalapak|tiktok shop/.test(merchant)
+) {
+  categoryName = "Belanja";
+} else if (
+  /pln|pdam|listrik|air|internet|wifi|indihome|telkomsel|xl|axis|im3|smartfren|bpjs|pulsa|token listrik|pascabayar|prabayar/.test(merchant)
+) {
+  categoryName = "Tagihan";
+} else if (
+ /bioskop|cinema|xxi|cgv|cinepolis|netflix|spotify|youtube premium|disney\+|viu|vidio|prime video|steam|playstation|xbox|nintendo|mobile legends|pubg|free fire/.test(merchant)
+) {
+  categoryName = "Hiburan";
+}
 
       const category = await tx.category.upsert({
         where: {
@@ -78,12 +100,7 @@ export async function POST(
       });
 
       return transaction;
-      },
-  {
-    maxWait: 10000,
-    timeout: 20000,
-  }
-);
+    });
 
     return NextResponse.json({
       message: "Transaksi berhasil disetujui",

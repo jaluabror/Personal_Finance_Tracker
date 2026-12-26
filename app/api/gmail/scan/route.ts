@@ -39,6 +39,7 @@ function stripHtml(html: string) {
 
 
 
+
 function parseMoney(value: string): number | null {
   const cleaned = value.replace(/[^\d.,]/g, "");
   if (!cleaned) return null;
@@ -49,7 +50,6 @@ function parseMoney(value: string): number | null {
   const lastComma = cleaned.lastIndexOf(",");
 
   if (lastDot !== -1 && lastComma !== -1) {
-    // 28,000.00 atau 28.000,00
     if (lastDot > lastComma) {
       normalized = cleaned.replace(/,/g, "");
     } else {
@@ -57,22 +57,17 @@ function parseMoney(value: string): number | null {
     }
   } else if (lastComma !== -1) {
     const decimals = cleaned.length - lastComma - 1;
-
-    normalized =
-      decimals === 2
-        ? cleaned.replace(",", ".")
-        : cleaned.replace(/,/g, "");
+    normalized = decimals === 2
+      ? cleaned.replace(",", ".")
+      : cleaned.replace(/,/g, "");
   } else if (lastDot !== -1) {
     const decimals = cleaned.length - lastDot - 1;
-
-    normalized =
-      decimals === 2
-        ? cleaned
-        : cleaned.replace(/\./g, "");
+    normalized = decimals === 2
+      ? cleaned
+      : cleaned.replace(/\./g, "");
   }
 
   const amount = Number(normalized);
-
   return Number.isFinite(amount) ? amount : null;
 }
 
@@ -88,7 +83,7 @@ function parseTransaction(text: string) {
   );
 
   const totalMatch = text.match(
-    /(?:total\s*(?:transaksi|pembayaran|payment)?|total payment)\s*:?\s*(?:rp\.?|idr)\s*([\d.,]+)/i
+    /\bTotal\s*(?:Transaksi|Pembayaran|Payment)?\s*:?\s*(?:Rp\.?|IDR)\s*([\d.,]+)/i
   );
 
   const amountMatch =
@@ -102,17 +97,15 @@ function parseTransaction(text: string) {
     ? parseMoney(amountMatch[1])
     : null;
 
-  // BCA: total pengeluaran = Amount + Fee
   if (bcaAmountMatch) {
     const transferAmount = parseMoney(bcaAmountMatch[1]);
     const fee = bcaFeeMatch
       ? parseMoney(bcaFeeMatch[1]) ?? 0
       : 0;
 
-    amount =
-      transferAmount !== null
-        ? transferAmount + fee
-        : null;
+    amount = transferAmount !== null
+      ? transferAmount + fee
+      : null;
   }
 
   let type: "INCOME" | "EXPENSE" | "UNKNOWN" = "UNKNOWN";
@@ -129,6 +122,7 @@ function parseTransaction(text: string) {
 
   return { amount, type };
 }
+
 
 export async function GET() {
   await connection();
@@ -203,7 +197,7 @@ export async function GET() {
 
         const subject = getHeader("Subject");
         const from = getHeader("From");
-        const text = `${subject} ${body} ${result.data.snippet || ""}`;
+        const text = `${subject} ${body}`;
 
         const parsed = parseTransaction(text);
 
@@ -212,22 +206,22 @@ export async function GET() {
           from.split("@")[0] ||
           "Unknown";
      
-        const btnMarker = body.search(/Nomor Rekening Penerima/i);
-
-const btnMerchant =
-  btnMarker > 0
-    ? body.slice(0, btnMarker).trim()
-    : "";
+        const btnMerchant =
+  body.match(
+    /^(.+?)\s+Nomor Rekening Penerima\b/i
+  )?.[1]?.trim() || "";
 
 const merchant =
+  body.match(/\bNama Penerima\s*:?\s*(.+?)(?=\s+(?:Nomor Rekening|Nomor Referensi|Jenis Transaksi)\b|$)/i)?.[1]?.trim() ||
   btnMerchant ||
-  body.match(/Nama Toko\s*:?\s*(.+?)(?=\s+(?:Lokasi|Merchant PAN|Terminal ID)\s*:|$)/i)?.[1]?.trim() ||
-  body.match(/Pembayaran Ke\s*:?\s*(.+?)(?=\s+(?:Nominal|Total|Tips)\s*:|$)/i)?.[1]?.trim() ||
-  body.match(/Nama Penerima\s*:?\s*(.+?)(?=\s+(?:Nomor Rekening|Nomor Referensi|Jenis Transaksi)\s*:|$)/i)?.[1]?.trim() ||
-  body.match(/Transfer ke\s*:?\s*(.+?)(?=\s+(?:Nomor Rekening|Nomor Referensi)\s*:|$)/i)?.[1]?.trim() ||
-  body.match(/Payment to\s*:\s*(.+?)(?=\s+Merchant Location\s*:|$)/i)?.[1]?.trim() ||
+  body.match(
+  /\bBeneficiary Name\s*:?\s*(.+?)(?=\s+(?:Beneficiary Bank|Beneficiary Account No\.?|Amount|Fee|Transfer Method|Transaction Purpose)\b|$)/i
+)?.[1]?.trim() ||
+  body.match(/Nama Toko\s*:?\s*(.+?)(?=\s+(?:Lokasi|Merchant PAN|Terminal ID)\b|$)/i)?.[1]?.trim() ||
+  body.match(/Pembayaran Ke\s*:?\s*(.+?)(?=\s+(?:Nominal|Total|Tips)\b|$)/i)?.[1]?.trim() ||
+  body.match(/Transfer ke\s*:?\s*(.+?)(?=\s+(?:Nomor Rekening|Nomor Referensi)\b|$)/i)?.[1]?.trim() ||
+  body.match(/Payment to\s*:\s*(.+?)(?=\s+Merchant Location\b|$)/i)?.[1]?.trim() ||
   "Unknown";
-
         
 const monthMap: Record<string, string> = {
   jan: "01", januari: "01",
@@ -237,11 +231,11 @@ const monthMap: Record<string, string> = {
   mei: "05", may: "05",
   jun: "06", juni: "06",
   jul: "07", juli: "07",
-  agu: "08", agustus: "08",
+  aug: "08", agustus: "08",
   sep: "09", september: "09",
-  okt: "10", oktober: "10",
+  oct: "10", oktober: "10",
   nov: "11", november: "11",
-  des: "12", desember: "12",
+  dec: "12", desember: "12",
 };
 
 const dateText =
@@ -288,10 +282,14 @@ if (!transactionDate && result.data.internalDate) {
 
         const messageId = result.data.id;
 
-        if (!messageId || !transactionDate || isNaN(transactionDate.getTime())) {
-          skipped++;
-          return null;
-        }
+        if (
+  !messageId ||
+  !transactionDate ||
+  Number.isNaN(transactionDate.getTime())
+) {
+  skipped++;
+  return null;
+}
 
        if (parsed.amount === null || parsed.type === "UNKNOWN") {
   skipped++;
