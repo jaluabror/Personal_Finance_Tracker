@@ -3,31 +3,50 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 // GET: Mengambil transaksi milik user yang login
+
 export async function GET() {
-   await connection();
+  await connection();
 
   try {
     const session = await auth();
 
     if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const userId = session.user.id;
+
+    // Ambil ID Gmail yang sudah disetujui
+    const approvedGmail = await prisma.pendingGmailTransaction.findMany({
+      where: {
+        userId,
+        status: "APPROVED",
+      },
+      select: {
+        gmailMessageId: true,
+      },
+    });
+
+    const approvedGmailIds = approvedGmail.map(
+      (item) => item.gmailMessageId
+    );
 
     const [transactions, savingsEntries] = await Promise.all([
       prisma.transaction.findMany({
-        where: { userId: session.user.id },
+        where: {
+          userId,
+          OR: [
+            { gmailMessageId: null },
+            { gmailMessageId: { in: approvedGmailIds } },
+          ],
+        },
         orderBy: { date: "desc" },
         include: { category: true },
       }),
 
       prisma.savingsEntry.findMany({
         where: {
-          account: {
-            userId: session.user.id,
-          },
+          account: { userId },
         },
         include: {
           account: {
@@ -40,7 +59,7 @@ export async function GET() {
 
     const normalTransactions = transactions.map((item) => ({
       ...item,
-      source: "TRANSACTION",
+      source: item.gmailMessageId ? "GMAIL" : "TRANSACTION",
     }));
 
     const savingsTransactions = savingsEntries.map((item) => ({

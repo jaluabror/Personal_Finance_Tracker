@@ -17,6 +17,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   HandCoins,
+  Settings,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
@@ -199,10 +200,17 @@ export default function Sidebar({
   title="Profile"
   className={menuClass(pathname === "/dashboard/profile")}
 >
-  
-    <User className={iconClass} />
-    
+    <User className={iconClass} />  
   {!collapsed && <span>{t("account")}</span>}
+</Link>
+<Link
+  href="/dashboard/settings"
+  onClick={() => setMobileOpen(false)}
+  title="Settings"
+  className={menuClass(pathname.startsWith("/dashboard/settings"))}
+>
+  <Settings className={iconClass} />
+  {!collapsed && <span>Settings</span>}
 </Link>
         </nav>
  {/* App Version */}
@@ -210,12 +218,12 @@ export default function Sidebar({
     className={`pt-3 text-x text-gray-400 ${
       collapsed ? "text-center" : "px-2"
     }`}
-    title="Personal Finance Tracker Version 1.2.0"
+    title="Personal Finance Tracker Version 1.3.0"
   >
-    {collapsed ? "v1.0" : "Personal Finance Tracker"}
+    {collapsed ? "v1.3.0" : "Personal Finance Tracker"}
     {!collapsed && (
       <p className="mt-2 font-medium text-gray-500 dark:text-gray-500">
-        Version 1.2.0
+        Version 1.3.0
       </p>  
     )}
   </div>

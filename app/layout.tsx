@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -10,7 +9,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Personal Finance Tracker",
-  description: "Manage your income, expenses, and budget.",
+  description: "Manage Your Income, Expenses, And Budget.",
 };
 
 export default function RootLayout({

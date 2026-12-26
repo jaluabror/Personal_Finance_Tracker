@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Plus,
@@ -10,15 +10,13 @@ import {
   Pencil,
   Receipt,
   Wallet,
+  Filter,
+  RotateCcw,
 } from "lucide-react";
 import T from "../translated-text";
 import { useLanguage } from "../language-context";
 
-type TransactionType =
-  | "INCOME"
-  | "EXPENSE"
-  | "INVESTMENT"
-  | "SAVINGS";
+type TransactionType = "INCOME" | "EXPENSE" | "INVESTMENT" | "SAVINGS";
 
 type Category = {
   id: number;
@@ -29,19 +27,24 @@ type Category = {
 type Transaction = {
   id: number;
   title: string;
-  amount: string;
+  amount: string | number;
   type: TransactionType;
   date: string;
   category: {
     name: string;
   };
-  source?: "TRANSACTION" | "SAVINGS";
+  source?: string;
   savingsType?: "DEPOSIT" | "WITHDRAWAL";
   accountName?: string;
 };
 
 const types: TransactionType[] = ["INCOME", "EXPENSE", "INVESTMENT"];
-const filterTypes: TransactionType[] = ["INCOME", "EXPENSE", "INVESTMENT", "SAVINGS"];
+const filterTypes: TransactionType[] = [
+  "INCOME",
+  "EXPENSE",
+  "INVESTMENT",
+  "SAVINGS",
+];
 
 const typeLabel: Record<TransactionType, { id: string; en: string }> = {
   INCOME: { id: "Pemasukan", en: "Income" },
@@ -51,10 +54,10 @@ const typeLabel: Record<TransactionType, { id: string; en: string }> = {
 };
 
 const typeColor: Record<TransactionType, string> = {
-  INCOME: "text-green-600 bg-green-100 dark:bg-green-900/40",
-  EXPENSE: "text-red-600 bg-red-100 dark:bg-red-900/40",
-  INVESTMENT: "text-blue-600 bg-blue-100 dark:bg-blue-900/40",
-  SAVINGS: "text-purple-600 bg-purple-100 dark:bg-purple-900/40",
+  INCOME: "bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-400",
+  EXPENSE: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400",
+  INVESTMENT: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400",
+  SAVINGS: "bg-purple-100 text-purple-700 dark:bg-purple-950/50 dark:text-purple-400",
 };
 
 const formatRupiah = (amount: number) =>
@@ -72,11 +75,14 @@ const getToday = () => {
 
 export default function TransactionsPage() {
   const { language } = useLanguage();
+  const isId = language === "id";
+
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
 
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
@@ -91,7 +97,9 @@ export default function TransactionsPage() {
 
   async function loadTransactions() {
     try {
-      const res = await fetch("/api/transactions");
+      const res = await fetch("/api/transactions", {
+        cache: "no-store",
+      });
       const data = await res.json();
 
       if (res.ok && Array.isArray(data)) {
@@ -106,7 +114,9 @@ export default function TransactionsPage() {
 
   async function loadCategories() {
     try {
-      const res = await fetch("/api/categories");
+      const res = await fetch("/api/categories", {
+        cache: "no-store",
+      });
       const data = await res.json();
 
       if (res.ok && Array.isArray(data)) {
@@ -129,15 +139,29 @@ export default function TransactionsPage() {
     (category) => category.type === type
   );
 
+  const historyCategories = useMemo(() => {
+    const relevant = transactions
+      .filter((item) => filter === "ALL" || item.type === filter)
+      .map((item) => item.category.name);
+
+    return [...new Set(relevant)].sort((a, b) => a.localeCompare(b));
+  }, [transactions, filter]);
+
   const filteredTransactions = transactions.filter((item) => {
+    const query = search.toLowerCase();
+
     const matchesSearch =
-      item.title.toLowerCase().includes(search.toLowerCase()) ||
-      item.category.name.toLowerCase().includes(search.toLowerCase());
+      item.title.toLowerCase().includes(query) ||
+      item.category.name.toLowerCase().includes(query) ||
+      (item.accountName || "").toLowerCase().includes(query);
 
-    const matchesFilter =
-      filter === "ALL" || item.type === filter;
+    const matchesType = filter === "ALL" || item.type === filter;
 
-    return matchesSearch && matchesFilter;
+    const matchesCategory =
+      categoryFilter === "ALL" ||
+      item.category.name === categoryFilter;
+
+    return matchesSearch && matchesType && matchesCategory;
   });
 
   async function handleSubmit(e: React.FormEvent) {
@@ -146,7 +170,12 @@ export default function TransactionsPage() {
     setSuccess("");
 
     if (!categoryId) {
-      setError("Pilih kategori transaksi dulu.");
+      setError(isId ? "Pilih kategori transaksi dulu." : "Please select a category.");
+      return;
+    }
+
+    if (!title.trim() || Number(amount) <= 0) {
+      setError(isId ? "Isi judul dan jumlah yang valid." : "Enter a valid title and amount.");
       return;
     }
 
@@ -159,7 +188,7 @@ export default function TransactionsPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          title,
+          title: title.trim(),
           amount: Number(amount),
           type,
           categoryId: Number(categoryId),
@@ -170,7 +199,7 @@ export default function TransactionsPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Gagal menyimpan transaksi");
+        setError(data.error || (isId ? "Gagal menyimpan transaksi" : "Failed to save transaction"));
         return;
       }
 
@@ -182,19 +211,26 @@ export default function TransactionsPage() {
 
       await loadTransactions();
 
-      setSuccess("The transaction was successfully added!");
+      setSuccess(
+        isId
+          ? "Transaksi berhasil ditambahkan!"
+          : "The transaction was successfully added!"
+      );
     } catch {
-      setError("An error occurred. Please try again.");
+      setError(isId ? "Terjadi kesalahan. Coba lagi." : "An error occurred. Please try again.");
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDelete(id: number) {
-    if (!confirm(
-      language === "id"
-        ? "Apakah Anda yakin ingin menghapus transaksi ini?"
-        : "Are you sure you want to delete this transaction?")) return;
+    if (
+      !confirm(
+        isId
+          ? "Yakin ingin menghapus transaksi ini?"
+          : "Are you sure you want to delete this transaction?"
+      )
+    ) return;
 
     try {
       const res = await fetch("/api/transactions", {
@@ -206,15 +242,19 @@ export default function TransactionsPage() {
       });
 
       if (res.ok) {
-        setTransactions((prev) =>
-          prev.filter((item) => item.id !== id)
-        );
+        setTransactions((prev) => prev.filter((item) => item.id !== id));
       } else {
-        alert("Failed to delete transaction");
+        alert(isId ? "Gagal menghapus transaksi" : "Failed to delete transaction");
       }
     } catch {
-      alert("An error occurred while deleting the transaction");
+      alert(isId ? "Terjadi kesalahan saat menghapus transaksi" : "An error occurred while deleting the transaction");
     }
+  }
+
+  function resetFilters() {
+    setSearch("");
+    setFilter("ALL");
+    setCategoryFilter("ALL");
   }
 
   return (
@@ -228,13 +268,15 @@ export default function TransactionsPage() {
             <T id="Transaksi" en="Transactions" />
           </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            <T id="Kelola pendapatan, pengeluaran, investasi, dan tabungan kamu" en="Manage your income, expenses, investments and savings." />
+            <T
+              id="Kelola pendapatan, pengeluaran, investasi, dan tabungan kamu"
+              en="Manage your income, expenses, investments and savings."
+            />
           </p>
         </header>
 
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.8fr)]">
-
-          {/* HISTORY - LEFT */}
+          {/* TRANSACTION HISTORY */}
           <section className="min-w-0 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-6">
             <div className="mb-6 flex items-center justify-between gap-3">
               <div>
@@ -242,7 +284,8 @@ export default function TransactionsPage() {
                   <T id="Riwayat Transaksi" en="Transaction History" />
                 </h2>
                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  <T id="Total Transaksi" en="Total Transactions" />: {transactions.length}
+                  <T id="Total Transaksi" en="Total Transactions" />:{" "}
+                  {transactions.length}
                 </p>
               </div>
 
@@ -251,151 +294,218 @@ export default function TransactionsPage() {
               </div>
             </div>
 
-            <div className="mb-5 flex flex-col gap-3 sm:flex-row">
-              <div className="relative min-w-0 flex-1">
+            {/* SEARCH AND FILTERS */}
+            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="relative sm:col-span-2">
                 <Search
                   size={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
                 />
                 <input
                   type="text"
-                  placeholder={language === "id" ? "Cari transaksi..." : "Search transactions..."}
+                  placeholder={isId ? "Cari transaksi, kategori..." : "Search transactions, categories..."}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-10 pr-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-10 pr-3 text-gray-900 outline-none transition focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
               </div>
 
-              <select
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                className="rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-              >
-                <option value="ALL">
-                  <T id="Semua Jenis" en="All Types" />
-                </option>
+              <div className="relative">
+                <Filter
+                  size={16}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                />
+                <select
+                  value={filter}
+                  onChange={(e) => {
+                    setFilter(e.target.value);
+                    setCategoryFilter("ALL");
+                  }}
+                  className="w-full appearance-none rounded-xl border border-gray-300 bg-white p-3 pl-9 text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                >
+                  <option value="ALL">{isId ? "Semua Jenis" : "All Types"}</option>
                   {filterTypes.map((item) => (
                     <option key={item} value={item}>
                       {typeLabel[item][language]}
                     </option>
                   ))}
+                </select>
+              </div>
+
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              >
+                <option value="ALL">
+                  {isId ? "Semua Kategori" : "All Categories"}
+                </option>
+                {historyCategories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
               </select>
             </div>
 
-            {loading ? (
-              <p className="py-10 text-center text-gray-500">
-                {language === "id" ? "Memuat transaksi..." : "Loading transactions..."}
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <p className="text-xs text-gray-500">
+                {isId ? "Menampilkan" : "Showing"}{" "}
+                <span className="font-semibold text-gray-800 dark:text-gray-200">
+                  {filteredTransactions.length}
+                </span>{" "}
+                {isId ? "dari" : "of"} {transactions.length}{" "}
+                {isId ? "transaksi" : "transactions"}
               </p>
+
+              {(search || filter !== "ALL" || categoryFilter !== "ALL") && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400"
+                >
+                  <RotateCcw size={13} />
+                  {isId ? "Reset filter" : "Reset filters"}
+                </button>
+              )}
+            </div>
+
+            {/* INTERNAL SCROLL TABLE */}
+            {loading ? (
+              <div className="flex h-64 items-center justify-center text-sm text-gray-500">
+                {isId ? "Memuat transaksi..." : "Loading transactions..."}
+              </div>
             ) : filteredTransactions.length === 0 ? (
-              <div className="py-12 text-center">
-                <Receipt
-                  size={38}
-                  className="mx-auto text-gray-400"
-                />
-                <p className="mt-3 font-medium">
-                  {language === "id" ? "Tidak ada transaksi yang ditemukan" : "No transactions found"}
+              <div className="flex h-64 flex-col items-center justify-center text-center">
+                <Receipt size={38} className="text-gray-400" />
+                <p className="mt-3 font-semibold">
+                  {isId ? "Tidak ada transaksi ditemukan" : "No transactions found"}
                 </p>
                 <p className="mt-1 text-sm text-gray-500">
-                  {language === "id" ? "Coba ubah pencarian kamu atau tambahkan transaksi baru" : "Try changing your search or adding a new transaction"}
+                  {isId
+                    ? "Coba ubah pencarian atau filter kamu."
+                    : "Try changing your search or filters."}
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="max-h-[600px] overflow-auto rounded-xl border border-gray-200 dark:border-gray-800">
                 <table className="w-full min-w-[650px] text-left">
-                  <thead className="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-700">
+                  <thead className="sticky top-0 z-10 border-b border-gray-200 bg-gray-50 text-xs uppercase text-gray-500 dark:border-gray-700 dark:bg-gray-800">
                     <tr>
-                      <th className="px-3 py-4">{language === "id" ? "Tanggal" : "Date"}</th>
-                      <th className="px-3 py-4">{language === "id" ? "Transaksi" : "Transaction"}</th>
-                      <th className="px-3 py-4">{language === "id" ? "Jenis" : "Type"}</th>
-                      <th className="px-3 py-4">{language === "id" ? "Jumlah" : "Amount"}</th>
-                      <th className="px-3 py-4">{language === "id" ? "Aksi" : "Action"}</th>
+                      <th className="px-3 py-4">{isId ? "Tanggal" : "Date"}</th>
+                      <th className="px-3 py-4">{isId ? "Transaksi" : "Transaction"}</th>
+                      <th className="px-3 py-4">{isId ? "Jenis" : "Type"}</th>
+                      <th className="px-3 py-4">{isId ? "Jumlah" : "Amount"}</th>
+                      <th className="px-3 py-4">{isId ? "Aksi" : "Action"}</th>
                     </tr>
                   </thead>
 
                   <tbody>
-                    {filteredTransactions.map((item) => (
-                      <tr
-                        key={`${item.source}-${item.id}`}
-                        className="border-b border-gray-100 last:border-0 dark:border-gray-800"
-                      >
-                        <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                          {new Date(item.date).toLocaleDateString("id-ID", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </td>
-                       <td className="px-3 py-4 align-middle">
-                          <p className="font-semibold">{item.title}</p>
+                    {filteredTransactions.map((item) => {
+                      const isSavings = item.source === "SAVINGS";
+                      const isGmail =
+                        item.source === "GMAIL" ||
+                        Boolean((item as Transaction & { gmailMessageId?: string }).gmailMessageId);
 
-                          {item.source === "SAVINGS" ? (
-                            <p className="text-xs text-blue-500">
-                              {item.category.name} • {item.accountName}
-                            </p>
-                          ) : (
-                            <p className="text-xs text-gray-500">
-                              {item.category.name}
-                            </p>
-                          )}
-                        </td>
+                      return (
+                        <tr
+                          key={`${item.source || "TRANSACTION"}-${item.id}`}
+                          className="border-b border-gray-100 transition hover:bg-gray-50 last:border-0 dark:border-gray-800 dark:hover:bg-gray-800/50"
+                        >
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            {new Date(item.date).toLocaleDateString(
+                              isId ? "id-ID" : "en-US",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              }
+                            )}
+                          </td>
 
-               <td className="px-3 py-4 align-middle">
-  {item.source === "SAVINGS" ? (
-    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-      item.savingsType === "DEPOSIT"
-        ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
-        : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400"
-    }`}>
-      {item.savingsType === "DEPOSIT"
-  ? language === "id" ? "Setor" : "Deposit"
-  : language === "id" ? "Penarikan" : "Withdrawal"}
-    </span>
-  ) : (
-    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${typeColor[item.type]}`}>
-      {typeLabel[item.type][language]}
-    </span>
-  )}
-</td>
+                          <td className="px-3 py-4 align-middle">
+                            <p className="font-semibold">{item.title}</p>
 
-                        <td className="whitespace-nowrap px-3 py-4 text-sm font-semibold">
-                          {formatRupiah(Number(item.amount))}
-                        </td>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              <span className="text-xs text-gray-500">
+                                {item.category.name}
+                                {isSavings && item.accountName
+                                  ? ` • ${item.accountName}`
+                                  : ""}
+                              </span>
 
-                        <td className="px-3 py-4">
-                          {item.source !== "SAVINGS" && (
-                            <div className="flex items-center gap-3">
-                              <Link
-                                href={`/dashboard/transactions/${item.id}/edit`}
-                                title={language === "id" ? "Edit" : "Edit"}
-                                className="text-blue-600 hover:text-blue-800"
-                              >
-                                <Pencil size={17} />
-                              </Link>
-
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(item.id)}
-                                title={language === "id" ? "Hapus" : "Delete"}
-                                className="text-red-600 hover:text-red-800"
-                              >
-                                <Trash2 size={17} />
-                              </button>
+                              {!isSavings && (
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    isGmail
+                                      ? "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+                                      : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                                  }`}
+                                >
+                                  {isGmail ? "Gmail" : isId ? "Manual" : "Manual"}
+                                </span>
+                              )}
                             </div>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+
+                          <td className="px-3 py-4 align-middle">
+                            {isSavings ? (
+                              <span
+                                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
+                                  item.savingsType === "DEPOSIT"
+                                    ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+                                    : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400"
+                                }`}
+                              >
+                                {item.savingsType === "DEPOSIT"
+                                  ? isId ? "Setor" : "Deposit"
+                                  : isId ? "Penarikan" : "Withdrawal"}
+                              </span>
+                            ) : (
+                              <span
+                                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${typeColor[item.type]}`}
+                              >
+                                {typeLabel[item.type][language]}
+                              </span>
+                            )}
+                          </td>
+
+                          <td className="whitespace-nowrap px-3 py-4 text-sm font-semibold">
+                            {formatRupiah(Number(item.amount))}
+                          </td>
+
+                          <td className="px-3 py-4">
+                            {!isSavings && (
+                              <div className="flex items-center gap-3">
+                                <Link
+                                  href={`/dashboard/transactions/${item.id}/edit`}
+                                  title={isId ? "Edit" : "Edit"}
+                                  className="text-blue-600 transition hover:text-blue-800"
+                                >
+                                  <Pencil size={17} />
+                                </Link>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleDelete(item.id)}
+                                  title={isId ? "Hapus" : "Delete"}
+                                  className="text-red-600 transition hover:text-red-800"
+                                >
+                                  <Trash2 size={17} />
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
-
-            <p className="mt-4 text-sm text-gray-500">
-            {language === "id" ? "Menampilkan" : "Showing"} {filteredTransactions.length} {language === "id" ? "transaksi" : "transactions"}
-            </p>
           </section>
 
-          {/* ADD TRANSACTION - RIGHT */}
+          {/* ADD TRANSACTION */}
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 md:p-6">
             <div className="mb-6 flex items-center gap-3">
               <div className="rounded-xl bg-blue-100 p-3 text-blue-600 dark:bg-blue-950">
@@ -403,10 +513,12 @@ export default function TransactionsPage() {
               </div>
               <div>
                 <h2 className="text-xl font-bold">
-                  {language === "id" ? "Tambah Transaksi" : "Add Transaction"}
+                  {isId ? "Tambah Transaksi" : "Add Transaction"}
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {language === "id" ? "Masukkan detail transaksi kamu" : "Enter your transaction details"}
+                  {isId
+                    ? "Masukkan detail transaksi kamu"
+                    : "Enter your transaction details"}
                 </p>
               </div>
             </div>
@@ -414,42 +526,36 @@ export default function TransactionsPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {language === "id" ? "Judul" : "Title"}
+                  {isId ? "Judul" : "Title"}
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  placeholder={language === "id" ? "Contoh: Gaji, Belanja..." : "Ex: Salary, Grocery..."}
+                  placeholder={isId ? "Contoh: Gaji, Belanja..." : "Ex: Salary, Grocery..."}
                   className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
               </div>
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {language === "id" ? "Jumlah (Rp)" : "Amount (Rp)"}
+                  {isId ? "Jumlah (Rp)" : "Amount (Rp)"}
                 </label>
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={
-                    amount
-                      ? Number(amount).toLocaleString("id-ID")
-                      : ""
-                  }
-                  onChange={(e) =>
-                    setAmount(e.target.value.replace(/\D/g, ""))
-                  }
+                  value={amount ? Number(amount).toLocaleString("id-ID") : ""}
+                  onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
                   required
-                  placeholder={language === "id" ? "500.000" : "500.000"}
+                  placeholder="500.000"
                   className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
               </div>
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {language === "id" ? "Jenis" : "Type"}
+                  {isId ? "Jenis" : "Type"}
                 </label>
                 <select
                   value={type}
@@ -469,7 +575,7 @@ export default function TransactionsPage() {
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {language === "id" ? "Kategori" : "Category"}
+                  {isId ? "Kategori" : "Category"}
                 </label>
                 <select
                   value={categoryId}
@@ -477,7 +583,9 @@ export default function TransactionsPage() {
                   required
                   className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 >
-                  <option value="">{language === "id" ? "Pilih kategori" : "Choose a category"}</option>
+                  <option value="">
+                    {isId ? "Pilih kategori" : "Choose a category"}
+                  </option>
                   {filteredCategories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
@@ -488,7 +596,7 @@ export default function TransactionsPage() {
 
               <div>
                 <label className="mb-1.5 block text-sm font-medium">
-                  {language === "id" ? "Tanggal" : "Date"}
+                  {isId ? "Tanggal" : "Date"}
                 </label>
                 <input
                   type="date"
@@ -517,11 +625,9 @@ export default function TransactionsPage() {
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
               >
                 <Plus size={19} />
-                {saving ? (
-                  language === "id" ? "Menyimpan..." : "Saving..."
-                ) : (
-                  language === "id" ? "Simpan Transaksi" : "Save Transaction"
-                )}
+                {saving
+                  ? isId ? "Menyimpan..." : "Saving..."
+                  : isId ? "Simpan Transaksi" : "Save Transaction"}
               </button>
             </form>
           </section>

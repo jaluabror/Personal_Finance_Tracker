@@ -17,9 +17,11 @@ import {
   ChartNoAxesCombined,
   Receipt,
   Rocket,
+  Bell,
 } from "lucide-react";
 import FinancialOverviewChart from "./financial-overview-chart";
 import T from "./translated-text";
+
 
 const formatRupiah = (amount: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -68,6 +70,13 @@ export default async function DashboardPage() {
       category: true,
     },
   });
+
+  const pendingCount = await prisma.pendingGmailTransaction.count({
+  where: {
+    userId: session.user.id,
+    status: "PENDING",
+  },
+});
 
   const savingsEntries = await prisma.savingsEntry.findMany({
   where: {
@@ -309,17 +318,60 @@ const monthlySavingsData = Array.from({ length: 12 }, (_, i) => {
             <T id="Ringkasan Keuangan" en="Financial Overview" />
             </h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              <T id="Selamat datang kembali" en="Welcome back" />, {user?.name || session.user.email}
+              <T id="Selamat datang kembali" en="Welcome Back" />, {user?.name || session.user.email}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900">
-              <T id="Gapai tujuan keuangan kamu dengan FinanceTrack" en="Reach your financial goals with FinanceTrack" />
-              <Rocket  size={17} />
-            </div>
-          </div>
+          
+<div className="flex items-center gap-3">
+  <Link
+    href="/dashboard/pending"
+    className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+    title="Pending Transactions"
+  >
+    <Bell size={21} />
+
+    {pendingCount > 0 && (
+      <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold text-white">
+        {pendingCount > 9 ? "9+" : pendingCount}
+      </span>
+    )}
+  </Link>
+
+  <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm dark:border-gray-800 dark:bg-gray-900">
+    <T id="Gapai tujuan keuangan kamu dengan FinanceTrack" en="Reach your financial goals with FinanceTrack" />
+    <Rocket size={17} />
+  </div>
+</div>
+
         </header>
+
+       {pendingCount > 0 && (
+  <Link
+    href="/dashboard/pending"
+    className="flex items-center justify-between gap-4 rounded-2xl border border-orange-200 bg-orange-50 p-5 transition hover:bg-orange-100 dark:border-orange-900 dark:bg-orange-950/30 dark:hover:bg-orange-950/50"
+  >
+    <div className="flex items-center gap-3">
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-900">
+        <Bell size={22} />
+      </div>
+
+      <div>
+        <p className="font-bold text-orange-800 dark:text-orange-300">
+          <T id="Transaksi Pending" en="Pending Transactions" />
+        </p>
+
+        <p className="text-sm text-orange-700 dark:text-orange-400">
+          {pendingCount} <T id="transaksi Gmail belum direview" en="Gmail transactions awaiting review" />
+        </p>
+      </div>
+    </div>
+
+    <span className="shrink-0 rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white">
+      <T id="Buka" en="Open" />
+    </span>
+  </Link>
+)}
 
         {/* Summary Cards */}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
