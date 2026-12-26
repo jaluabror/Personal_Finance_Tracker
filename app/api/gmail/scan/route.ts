@@ -229,7 +229,7 @@ const merchant =
   body.match(/\bNama Penerima\s*:?\s*(.+?)(?=\s+(?:Nomor Rekening|Nomor Referensi|Jenis Transaksi)\b|$)/i)?.[1]?.trim() ||
   btnMerchant ||
   body.match(
-  /\bBeneficiary Name\s*:?\s*(.+?)(?=\s+(?:Beneficiary Bank|Beneficiary Account No\.?|Amount|Fee|Transfer Method|Transaction Purpose)\b|$)/i
+  /\bBeneficiary Name\s*:?\s*(.+?)(?=\s+(?:Beneficiary Bank|Beneficiary Account No\.?|Save to Beneficiary List|Transfer Amount|Amount|Fee|Remarks|Reference No\.?|Transfer Method|Transaction Purpose)\b|$)/i
 )?.[1]?.trim() ||
   body.match(/Nama Toko\s*:?\s*(.+?)(?=\s+(?:Lokasi|Merchant PAN|Terminal ID)\b|$)/i)?.[1]?.trim() ||
   body.match(/Pembayaran Ke\s*:?\s*(.+?)(?=\s+(?:Nominal|Total|Tips)\b|$)/i)?.[1]?.trim() ||
