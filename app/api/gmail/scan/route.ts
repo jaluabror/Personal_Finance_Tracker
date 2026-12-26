@@ -282,16 +282,30 @@ if (!transactionDate && result.data.internalDate) {
 
         const messageId = result.data.id;
 
-        if (
-  !messageId ||
-  !transactionDate ||
-  Number.isNaN(transactionDate.getTime())
-) {
+if (!messageId) {
   skipped++;
   return null;
 }
 
-       if (parsed.amount === null || parsed.type === "UNKNOWN") {
+if (!transactionDate || Number.isNaN(transactionDate.getTime())) {
+  console.log("SKIPPED DATE:", {
+    messageId,
+    subject,
+    date: transactionDate,
+    body: body.slice(0, 500),
+  });
+  skipped++;
+  return null;
+}
+
+if (parsed.amount === null || parsed.type === "UNKNOWN") {
+  console.log("SKIPPED PARSER:", {
+    messageId,
+    subject,
+    amount: parsed.amount,
+    type: parsed.type,
+    body: body.slice(0, 500),
+  });
   skipped++;
   return null;
 }
