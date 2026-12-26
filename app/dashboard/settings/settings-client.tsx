@@ -185,22 +185,33 @@ async function scanGmail() {
         <p className="text-sm text-gray-500">{t.checking}</p>
       ) : connections.length > 0 ? (
         <div className="flex flex-wrap gap-3">
-          <button
-            onClick={scanGmail}
-            disabled={scanning}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-          >
-            <Mail size={16} />
-            {scanning ? t.scanning : t.scan}
-          </button>
+  <button
+    onClick={scanGmail}
+    disabled={scanning}
+    className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+  >
+    <Mail size={16} />
+    {scanning ? t.scanning : t.scan}
+  </button>
 
-          <button
-            onClick={loadStatus}
-            className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-500"
-          >
-            <RefreshCw size={15} /> {t.refresh}
-          </button>
-        </div>
+  <button
+    onClick={loadStatus}
+    className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-500"
+  >
+    <RefreshCw size={15} /> {t.refresh}
+  </button>
+
+  <button
+    onClick={disconnectGmail}
+    disabled={disconnecting}
+    className="flex items-center gap-2 rounded-xl border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+  >
+    <Unplug size={16} />
+    {disconnecting
+      ? (language === "id" ? "Memutuskan..." : "Disconnecting...")
+      : (language === "id" ? "Putuskan Gmail" : "Disconnect Gmail")}
+  </button>
+</div>
       ) : (
         <div className="space-y-4">
           <p className="text-sm text-gray-500">{t.notConnected}</p>
