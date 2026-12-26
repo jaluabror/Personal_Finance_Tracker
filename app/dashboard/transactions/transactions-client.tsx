@@ -2,6 +2,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+
+export const instant = false;
 import Link from "next/link";
 import {
   Plus,
@@ -12,6 +14,27 @@ import {
   Wallet,
   Filter,
   RotateCcw,
+  Utensils,
+ShoppingBag,
+Car,
+Lightbulb,
+Gamepad2,
+HeartPulse,
+GraduationCap,
+House,
+Plane,
+BriefcaseBusiness,
+Gift,
+TrendingUp,
+Coins,
+Bitcoin,
+Landmark,
+CalendarDays,
+ChevronLeft,
+ChevronRight,
+Check,
+TrendingDown,
+ChevronDown,
 } from "lucide-react";
 import T from "../translated-text";
 import { useLanguage } from "../language-context";
@@ -72,6 +95,34 @@ const getToday = () => {
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   return date.toISOString().slice(0, 10);
 };
+const categoryIcons = [
+  { keywords: ["makanan", "food"], icon: Utensils, color: "text-orange-500 bg-orange-50 dark:bg-orange-950/40" },
+  { keywords: ["belanja", "shopping"], icon: ShoppingBag, color: "text-pink-500 bg-pink-50 dark:bg-pink-950/40" },
+  { keywords: ["transport"], icon: Car, color: "text-blue-500 bg-blue-50 dark:bg-blue-950/40" },
+  { keywords: ["tagihan", "listrik"], icon: Lightbulb, color: "text-yellow-500 bg-yellow-50 dark:bg-yellow-950/40" },
+  { keywords: ["hiburan"], icon: Gamepad2, color: "text-purple-500 bg-purple-50 dark:bg-purple-950/40" },
+  { keywords: ["kesehatan"], icon: HeartPulse, color: "text-red-500 bg-red-50 dark:bg-red-950/40" },
+  { keywords: ["pendidikan"], icon: GraduationCap, color: "text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40" },
+  { keywords: ["rumah", "home"], icon: House, color: "text-teal-500 bg-teal-50 dark:bg-teal-950/40" },
+  { keywords: ["liburan", "vacation"], icon: Plane, color: "text-cyan-500 bg-cyan-50 dark:bg-cyan-950/40" },
+  { keywords: ["gaji", "salary"], icon: BriefcaseBusiness, color: "text-green-500 bg-green-50 dark:bg-green-950/40" },
+  { keywords: ["bonus"], icon: Gift, color: "text-amber-500 bg-amber-50 dark:bg-amber-950/40" },
+  { keywords: ["saham", "stocks"], icon: TrendingUp, color: "text-blue-500 bg-blue-50 dark:bg-blue-950/40" },
+  { keywords: ["emas", "gold"], icon: Coins, color: "text-yellow-600 bg-yellow-50 dark:bg-yellow-950/40" },
+  { keywords: ["crypto", "bitcoin"], icon: Bitcoin, color: "text-orange-500 bg-orange-50 dark:bg-orange-950/40" },
+  { keywords: ["obligasi", "bonds"], icon: Landmark, color: "text-slate-500 bg-slate-100 dark:bg-slate-800" },
+];
+
+function getCategoryStyle(name: string) {
+  return categoryIcons.find((item) =>
+    item.keywords.some((keyword) =>
+      name.toLowerCase().includes(keyword)
+    )
+  ) || {
+    icon: Wallet,
+    color: "text-gray-500 bg-gray-100 dark:bg-gray-800",
+  };
+}
 
 export default function TransactionsPage() {
   const { language } = useLanguage();
@@ -84,6 +135,9 @@ export default function TransactionsPage() {
   const [filter, setFilter] = useState("ALL");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
 
+  const [typeOpen, setTypeOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<TransactionType>("EXPENSE");
@@ -94,6 +148,9 @@ export default function TransactionsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(new Date());
 
   async function loadTransactions() {
     try {
@@ -270,7 +327,7 @@ export default function TransactionsPage() {
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             <T
               id="Kelola pendapatan, pengeluaran, investasi, dan tabungan kamu"
-              en="Manage your income, expenses, investments and savings."
+              en="Manage your income, expenses, investments and savings"
             />
           </p>
         </header>
@@ -295,80 +352,136 @@ export default function TransactionsPage() {
             </div>
 
             {/* SEARCH AND FILTERS */}
-            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="relative sm:col-span-2">
-                <Search
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                />
-                <input
-                  type="text"
-                  placeholder={isId ? "Cari transaksi, kategori..." : "Search transactions, categories..."}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-10 pr-3 text-gray-900 outline-none transition focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
+           <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+  <div className="relative sm:col-span-2">
+    <Search
+      size={18}
+      className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+    />
+    <input
+      type="text"
+      placeholder={isId ? "Cari transaksi, kategori..." : "Search transactions, categories..."}
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      className="w-full rounded-2xl border border-gray-300 bg-white py-3 pl-10 pr-3 text-gray-900 outline-none transition focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+    />
+  </div>
 
-              <div className="relative">
-                <Filter
-                  size={16}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                />
-                <select
-                  value={filter}
-                  onChange={(e) => {
-                    setFilter(e.target.value);
-                    setCategoryFilter("ALL");
-                  }}
-                  className="w-full appearance-none rounded-xl border border-gray-300 bg-white p-3 pl-9 text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                >
-                  <option value="ALL">{isId ? "Semua Jenis" : "All Types"}</option>
-                  {filterTypes.map((item) => (
-                    <option key={item} value={item}>
-                      {typeLabel[item][language]}
-                    </option>
-                  ))}
-                </select>
-              </div>
+  {/* ALL TYPES */}
+  <div className="relative">
+    <button
+      type="button"
+      onClick={() => {
+        setTypeOpen(!typeOpen);
+        setCategoryOpen(false);
+      }}
+      className="flex w-full items-center justify-between rounded-2xl border border-gray-300 bg-white p-3 text-sm text-gray-900 transition hover:border-blue-400 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+    >
+      {filter === "ALL"
+        ? isId ? "Semua Jenis" : "All Types"
+        : typeLabel[filter as keyof typeof typeLabel][language]}
+      <ChevronDown size={17} className={`transition-transform ${typeOpen ? "rotate-180" : ""}`} />
+    </button>
 
-              <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-              >
-                <option value="ALL">
-                  {isId ? "Semua Kategori" : "All Categories"}
-                </option>
-                {historyCategories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </div>
+    {typeOpen && (
+      <div className="absolute left-0 top-full z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-800">
+        {[
+          { value: "ALL", label: isId ? "Semua Jenis" : "All Types" },
+          ...filterTypes.map((item) => ({
+            value: item,
+            label: typeLabel[item][language],
+          })),
+        ].map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => {
+              setFilter(option.value);
+              setCategoryFilter("ALL");
+              setTypeOpen(false);
+            }}
+            className={`w-full rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-gray-100 dark:hover:bg-gray-700 ${
+              filter === option.value
+                ? "bg-blue-50 font-semibold text-blue-600 dark:bg-blue-950/50"
+                : "text-gray-700 dark:text-gray-200"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
 
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <p className="text-xs text-gray-500">
-                {isId ? "Menampilkan" : "Showing"}{" "}
-                <span className="font-semibold text-gray-800 dark:text-gray-200">
-                  {filteredTransactions.length}
-                </span>{" "}
-                {isId ? "dari" : "of"} {transactions.length}{" "}
-                {isId ? "transaksi" : "transactions"}
-              </p>
+  {/* ALL CATEGORIES */}
+  <div className="relative">
+    <button
+      type="button"
+      onClick={() => {
+        setCategoryOpen(!categoryOpen);
+        setTypeOpen(false);
+      }}
+      className="flex w-full items-center justify-between rounded-2xl border border-gray-300 bg-white p-3 text-sm text-gray-900 transition hover:border-blue-400 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+    >
+      <span className="truncate">
+        {categoryFilter === "ALL"
+          ? isId ? "Semua Kategori" : "All Categories"
+          : categoryFilter}
+      </span>
+      <ChevronDown size={17} className={`shrink-0 transition-transform ${categoryOpen ? "rotate-180" : ""}`} />
+    </button>
 
-              {(search || filter !== "ALL" || categoryFilter !== "ALL") && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400"
-                >
-                  <RotateCcw size={13} />
-                  {isId ? "Reset filter" : "Reset filters"}
-                </button>
-              )}
-            </div>
+    {categoryOpen && (
+      <div className="absolute left-0 top-full z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-800">
+        {[
+          { value: "ALL", label: isId ? "Semua Kategori" : "All Categories" },
+          ...historyCategories.map((category) => ({
+            value: category,
+            label: category,
+          })),
+        ].map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => {
+              setCategoryFilter(option.value);
+              setCategoryOpen(false);
+            }}
+            className={`w-full rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-gray-100 dark:hover:bg-gray-700 ${
+              categoryFilter === option.value
+                ? "bg-blue-50 font-semibold text-blue-600 dark:bg-blue-950/50"
+                : "text-gray-700 dark:text-gray-200"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+</div>
+
+<div className="mb-4 flex items-center justify-between gap-2">
+  <p className="text-xs text-gray-500">
+    {isId ? "Menampilkan" : "Showing"}{" "}
+    <span className="font-semibold text-gray-800 dark:text-gray-200">
+      {filteredTransactions.length}
+    </span>{" "}
+    {isId ? "dari" : "of"} {transactions.length}{" "}
+    {isId ? "transaksi" : "transactions"}
+  </p>
+
+  {(search || filter !== "ALL" || categoryFilter !== "ALL") && (
+    <button
+      type="button"
+      onClick={resetFilters}
+      className="flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400"
+    >
+      <RotateCcw size={13} />
+      {isId ? "Reset filter" : "Reset filters"}
+    </button>
+  )}
+</div>
 
             {/* INTERNAL SCROLL TABLE */}
             {loading ? (
@@ -523,113 +636,228 @@ export default function TransactionsPage() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-sm font-medium">
-                  {isId ? "Judul" : "Title"}
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  required
-                  placeholder={isId ? "Contoh: Gaji, Belanja..." : "Ex: Salary, Grocery..."}
-                  className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
+           
+<form onSubmit={handleSubmit} className="space-y-4">
+  <div>
+    <label className="mb-1.5 block text-sm font-medium">
+      {isId ? "Judul" : "Title"}
+    </label>
+    <input
+      type="text"
+      value={title}
+      onChange={(e) => setTitle(e.target.value)}
+      required
+      placeholder={isId ? "Contoh: Gaji, Belanja..." : "Ex: Salary, Grocery..."}
+      className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+    />
+  </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium">
-                  {isId ? "Jumlah (Rp)" : "Amount (Rp)"}
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={amount ? Number(amount).toLocaleString("id-ID") : ""}
-                  onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-                  required
-                  placeholder="500.000"
-                  className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
+  <div>
+    <label className="mb-1.5 block text-sm font-medium">
+      {isId ? "Jumlah (Rp)" : "Amount (Rp)"}
+    </label>
+    <input
+      type="text"
+      inputMode="numeric"
+      value={amount ? Number(amount).toLocaleString("id-ID") : ""}
+      onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
+      required
+      placeholder="500.000"
+      className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+    />
+  </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium">
-                  {isId ? "Jenis" : "Type"}
-                </label>
-                <select
-                  value={type}
-                  onChange={(e) => {
-                    setType(e.target.value as TransactionType);
-                    setCategoryId("");
-                  }}
-                  className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                >
-                  {types.map((item) => (
-                    <option key={item} value={item}>
-                      {typeLabel[item][language]}
-                    </option>
-                  ))}
-                </select>
-              </div>
+  <div>
+  <label className="mb-2 block text-sm font-medium">
+    {isId ? "Jenis Transaksi" : "Transaction Type"}
+  </label>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium">
-                  {isId ? "Kategori" : "Category"}
-                </label>
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  required
-                  className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                >
-                  <option value="">
-                    {isId ? "Pilih kategori" : "Choose a category"}
-                  </option>
-                  {filteredCategories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+  <div className="grid grid-cols-3 gap-2">
+    {types.map((item) => {
+      const active = type === item;
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium">
-                  {isId ? "Tanggal" : "Date"}
-                </label>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  required
-                  className="w-full rounded-xl border border-gray-300 bg-white p-3 text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                />
-              </div>
+      const config = {
+      INCOME: { icon: TrendingUp, color: "text-green-600", bg: "bg-green-50 dark:bg-green-950/40", label: isId ? "Pemasukan" : "Income" },
+      EXPENSE: { icon: TrendingDown, color: "text-red-600", bg: "bg-red-50 dark:bg-red-950/40", label: isId ? "Pengeluaran" : "Expense" },
+      INVESTMENT: { icon: Coins, color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-950/40", label: isId ? "Investasi" : "Investment" },}[item];
 
-              {error && (
-                <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/40">
-                  {error}
-                </p>
-              )}
+      const Icon = config.icon;
 
-              {success && (
-                <p className="rounded-lg bg-green-50 p-3 text-sm text-green-600 dark:bg-green-950/40">
-                  {success}
-                </p>
-              )}
+      return (
+        <button
+          key={item}
+          type="button"
+          onClick={() => {
+            setType(item);
+            setCategoryId("");
+          }}
+          className={`flex flex-col items-center gap-2 rounded-xl border p-3 transition ${
+            active
+              ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500 dark:bg-blue-950/40"
+              : "border-gray-200 hover:border-blue-300 dark:border-gray-700"
+          }`}
+        >
+          <span className={`rounded-lg p-2 ${config.bg} ${config.color}`}>
+            <Icon size={20} />
+          </span>
+          <span className="text-xs font-semibold">{config.label}</span>
+          {active && <Check size={15} className="text-blue-600" />}
+        </button>
+      );
+    })}
+  </div>
+</div>
 
-              <button
-                type="submit"
-                disabled={saving || categories.length === 0}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-              >
-                <Plus size={19} />
-                {saving
-                  ? isId ? "Menyimpan..." : "Saving..."
-                  : isId ? "Simpan Transaksi" : "Save Transaction"}
-              </button>
-            </form>
+  <div>
+    <label className="mb-2 block text-sm font-medium">
+      {isId ? "Kategori" : "Category"}
+    </label>
+    <div className="grid grid-cols-2 gap-2">
+      {filteredCategories.map((category) => {
+        const style = getCategoryStyle(category.name);
+        const Icon = style.icon;
+        const active = categoryId === String(category.id);
+
+        return (
+          <button
+            key={category.id}
+            type="button"
+            onClick={() => setCategoryId(String(category.id))}
+            className={`flex items-center gap-2 rounded-xl border p-3 text-left transition ${
+              active
+                ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500 dark:bg-blue-950/40"
+                : "border-gray-200 hover:border-blue-300 dark:border-gray-700"
+            }`}
+          >
+            <span className={`rounded-lg p-2 ${style.color}`}>
+              <Icon size={18} />
+            </span>
+            <span className="text-sm font-medium">{category.name}</span>
+            {active && <Check size={16} className="ml-auto text-blue-600" />}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-medium">
+      {isId ? "Tanggal" : "Date"}
+    </label>
+    <button
+      type="button"
+      onClick={() => setCalendarOpen(!calendarOpen)}
+      className="flex w-full items-center gap-3 rounded-xl border border-gray-300 p-3 text-left dark:border-gray-700 dark:bg-gray-800"
+    >
+      <CalendarDays className="text-blue-500" size={20} />
+      <span>
+        {date
+          ? new Date(`${date}T00:00:00`).toLocaleDateString(
+              isId ? "id-ID" : "en-US",
+              { day: "numeric", month: "long", year: "numeric" }
+            )
+          : isId ? "Pilih tanggal" : "Select date"}
+      </span>
+    </button>
+
+    {calendarOpen && (
+  <div className="mt-3 rounded-2xl border border-gray-200 p-4 dark:border-gray-700">
+    {/* MONTH & YEAR PICKER */}
+    <div className="mb-4 grid grid-cols-2 gap-2">
+      <select
+        value={calendarMonth.getMonth()}
+        onChange={(e) =>
+          setCalendarMonth(
+            new Date(calendarMonth.getFullYear(), Number(e.target.value), 1)
+          )
+        }
+        className="rounded-xl border border-gray-200 bg-white p-2.5 text-sm font-medium text-gray-800 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+      >
+        {(isId
+          ? ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+          : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        ).map((month, index) => (
+          <option key={month} value={index}>{month}</option>
+        ))}
+      </select>
+
+      <select
+        value={calendarMonth.getFullYear()}
+        onChange={(e) =>
+          setCalendarMonth(
+            new Date(Number(e.target.value), calendarMonth.getMonth(), 1)
+          )
+        }
+        className="rounded-xl border border-gray-200 bg-white p-2.5 text-sm font-medium text-gray-800 outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+      >
+        {Array.from({ length: 31 }, (_, i) => new Date().getFullYear() - 20 + i).map((year) => (
+          <option key={year} value={year}>{year}</option>
+        ))}
+      </select>
+    </div>
+
+    <div className="grid grid-cols-7 gap-1 text-center text-xs text-gray-500">
+      {(isId ? ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map((day) => (
+        <span key={day} className="py-2">{day}</span>
+      ))}
+    </div>
+
+    <div className="grid grid-cols-7 gap-1">
+      {Array.from({ length: new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1).getDay() }).map((_, i) => (
+        <span key={`empty-${i}`} />
+      ))}
+
+      {Array.from({ length: new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate() }).map((_, i) => {
+        const day = i + 1;
+        const value = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+        return (
+          <button
+            key={value}
+            type="button"
+            onClick={() => {
+              setDate(value);
+              setCalendarOpen(false);
+            }}
+            className={`rounded-xl py-2 text-sm transition ${
+              date === value
+                ? "bg-blue-600 text-white"
+                : "hover:bg-blue-50 dark:hover:bg-gray-800"
+            }`}
+          >
+            {day}
+          </button>
+        );
+      })}
+    </div>
+
+    <button
+      type="button"
+      onClick={() => {
+        setDate(getToday());
+        setCalendarOpen(false);
+        setCalendarMonth(new Date());
+      }}
+      className="mt-3 w-full rounded-xl bg-gray-100 py-2.5 text-sm font-medium text-blue-600 dark:bg-gray-800"
+    >
+      {isId ? "Pilih Hari Ini" : "Select Today"}
+    </button>
+  </div>
+)}
+  </div>
+
+  {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+  {success && <p className="rounded-lg bg-green-50 p-3 text-sm text-green-600">{success}</p>}
+
+  <button
+    type="submit"
+    disabled={saving || categories.length === 0 || !categoryId}
+    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+  >
+    <Plus size={19} />
+    {saving ? (isId ? "Menyimpan..." : "Saving...") : (isId ? "Simpan Transaksi" : "Save Transaction")}
+  </button>
+</form>
           </section>
         </div>
       </div>
