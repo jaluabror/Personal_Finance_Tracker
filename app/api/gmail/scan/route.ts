@@ -80,11 +80,11 @@ function parseTransaction(text: string) {
   const normalized = text.toLowerCase();
 
   const bcaAmountMatch = text.match(
-    /(?:^|\n)\s*Amount\s*:\s*(?:IDR|Rp\.?)\s*([\d.,]+)/i
+    /\bAmount\s*:\s*(?:IDR|Rp\.?)\s*([\d.,]+)/i
   );
 
   const bcaFeeMatch = text.match(
-    /(?:^|\n)\s*Fee\s*:\s*(?:IDR|Rp\.?)\s*([\d.,]+)/i
+    /\bFee\s*:\s*(?:IDR|Rp\.?)\s*([\d.,]+)/i
   );
 
   const totalMatch = text.match(
@@ -129,6 +129,7 @@ function parseTransaction(text: string) {
 
   return { amount, type };
 }
+
 export async function GET() {
   await connection();
 
@@ -292,53 +293,78 @@ if (!transactionDate && result.data.internalDate) {
           return null;
         }
 
-        const existing = await prisma.pendingGmailTransaction.findUnique({
-          where: {
-            userId_gmailMessageId: {
-              userId,
-              gmailMessageId: messageId,
-            },
-          },
-        });
+       if (parsed.amount === null || parsed.type === "UNKNOWN") {
+  skipped++;
+  return null;
+}
 
-        if (existing) {
-          duplicates++;
-          return null;
-        }
+const existing = await prisma.pendingGmailTransaction.findUnique({
+  where: {
+    userId_gmailMessageId: {
+      userId,
+      gmailMessageId: messageId,
+    },
+  },
+});
 
-        if (parsed.amount === null || parsed.type === "UNKNOWN") {
-          skipped++;
-          return null;
-        }
+if (existing) {
+  if (existing.status === "PENDING") {
+    await prisma.pendingGmailTransaction.update({
+      where: { id: existing.id },
+      data: {
+        sender,
+        merchant,
+        amount: parsed.amount,
+        type: parsed.type,
+        date: transactionDate,
+      },
+    });
 
-        await prisma.pendingGmailTransaction.create({
-          data: {
-            userId,
-            gmailMessageId: messageId,
-            sender,
-            merchant,
-            amount: parsed.amount,
-            type: parsed.type,
-            date: transactionDate,
-            status: "PENDING",
-          },
-        });
+    saved++;
 
-        saved++;
+    return {
+      id: messageId,
+      sender,
+      merchant,
+      amount: parsed.amount,
+      type: parsed.type,
+      date: transactionDate.toISOString(),
+      status: "PENDING",
+    };
+  }
 
-        return {
-          id: messageId,
-          sender,
-          merchant,
-          amount: parsed.amount,
-          type: parsed.type,
-          date: transactionDate.toISOString(),
-          status: "PENDING",
-        };
+  duplicates++;
+  return null;
+}
+
+await prisma.pendingGmailTransaction.create({
+  data: {
+    userId,
+    gmailMessageId: messageId,
+    sender,
+    merchant,
+    amount: parsed.amount,
+    type: parsed.type,
+    date: transactionDate,
+    status: "PENDING",
+  },
+});
+
+saved++;
+
+return {
+  id: messageId,
+  sender,
+  merchant,
+  amount: parsed.amount,
+  type: parsed.type,
+  date: transactionDate.toISOString(),
+  status: "PENDING",
+ };
       })
     );
 
-    const pendingCount = await prisma.pendingGmailTransaction.count({
+     const pendingCount = await prisma.pendingGmailTransaction.count({
       where: {
         userId,
         status: "PENDING",
