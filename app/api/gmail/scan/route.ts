@@ -79,6 +79,14 @@ function parseMoney(value: string): number | null {
 function parseTransaction(text: string) {
   const normalized = text.toLowerCase();
 
+  const bcaAmountMatch = text.match(
+    /(?:^|\n)\s*Amount\s*:\s*(?:IDR|Rp\.?)\s*([\d.,]+)/i
+  );
+
+  const bcaFeeMatch = text.match(
+    /(?:^|\n)\s*Fee\s*:\s*(?:IDR|Rp\.?)\s*([\d.,]+)/i
+  );
+
   const totalMatch = text.match(
     /(?:total\s*(?:transaksi|pembayaran|payment)?|total payment)\s*:?\s*(?:rp\.?|idr)\s*([\d.,]+)/i
   );
@@ -90,9 +98,22 @@ function parseTransaction(text: string) {
     ) ||
     text.match(/(?:rp\.?|idr)\s*([\d.,]+)/i);
 
-  const amount = amountMatch
+  let amount = amountMatch
     ? parseMoney(amountMatch[1])
     : null;
+
+  // BCA: total pengeluaran = Amount + Fee
+  if (bcaAmountMatch) {
+    const transferAmount = parseMoney(bcaAmountMatch[1]);
+    const fee = bcaFeeMatch
+      ? parseMoney(bcaFeeMatch[1]) ?? 0
+      : 0;
+
+    amount =
+      transferAmount !== null
+        ? transferAmount + fee
+        : null;
+  }
 
   let type: "INCOME" | "EXPENSE" | "UNKNOWN" = "UNKNOWN";
 
@@ -108,7 +129,6 @@ function parseTransaction(text: string) {
 
   return { amount, type };
 }
-
 export async function GET() {
   await connection();
 
