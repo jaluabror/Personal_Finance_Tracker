@@ -679,8 +679,9 @@ export default function TransactionsPage() {
       const config = {
       INCOME: { icon: TrendingUp, color: "text-green-600", bg: "bg-green-50 dark:bg-green-950/40", label: isId ? "Pemasukan" : "Income" },
       EXPENSE: { icon: TrendingDown, color: "text-red-600", bg: "bg-red-50 dark:bg-red-950/40", label: isId ? "Pengeluaran" : "Expense" },
-      INVESTMENT: { icon: Coins, color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-950/40", label: isId ? "Investasi" : "Investment" },}[item];
-
+      INVESTMENT: { icon: Coins, color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-950/40", label: isId ? "Investasi" : "Investment" },
+      SAVINGS: { icon: Wallet, color: "text-purple-600", bg: "bg-purple-50 dark:bg-purple-950/40", label: isId ? "Tabungan" : "Savings" },
+      }[item];
       const Icon = config.icon;
 
       return (
