@@ -110,19 +110,33 @@ function parseTransaction(text: string) {
 
   let type: "INCOME" | "EXPENSE" | "UNKNOWN" = "UNKNOWN";
 
-  if (
-    /uang masuk|dana masuk|transfer masuk|menerima transfer|berhasil menerima|kredit masuk|payment received|received/.test(normalized)
-  ) {
-    type = "INCOME";
-  } else if (
-    /berhasil melakukan transfer|transfer keluar|transfer ke|uang keluar|dana keluar|transaksi debit|pembayaran|belanja|pembelian|withdrawal|purchase|payment successful|qr payment|qris payment/.test(normalized)
-  ) {
-    type = "EXPENSE";
-  }
+const isFailed =
+  /\bstatus\s*:\s*failed\b/i.test(text);
+
+const isBcaTransferIn =
+  /transfer type\s*:\s*transfer from\b/i.test(text);
+
+const isBcaTransferOut =
+  /transfer type\s*:\s*transfer to\b/i.test(text);
+
+if (isFailed) {
+  type = "UNKNOWN";
+} else if (isBcaTransferIn) {
+  type = "INCOME";
+} else if (isBcaTransferOut) {
+  type = "EXPENSE";
+} else if (
+  /uang masuk|dana masuk|transfer masuk|menerima transfer|berhasil menerima|kredit masuk|payment received|received/.test(normalized)
+) {
+  type = "INCOME";
+} else if (
+  /berhasil melakukan transfer|transfer keluar|transfer ke|uang keluar|dana keluar|transaksi debit|pembayaran|belanja|pembelian|withdrawal|purchase|payment successful|qr payment|qris payment/.test(normalized)
+) {
+  type = "EXPENSE";
+}
 
   return { amount, type };
 }
-
 
 export async function GET() {
   await connection();
