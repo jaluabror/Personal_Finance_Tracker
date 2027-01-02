@@ -33,7 +33,7 @@ export default function Sidebar({
 
   const pathname = usePathname();
 
-  const { language, setLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
   const [dark, setDark] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -210,7 +210,7 @@ export default function Sidebar({
   className={menuClass(pathname.startsWith("/dashboard/settings"))}
 >
   <Settings className={iconClass} />
-  {!collapsed && <span>Settings</span>}
+  {!collapsed && <span>{language === "id" ? "Pengaturan" : "Settings"}</span>}
 </Link>
         </nav>
  {/* App Version */}
@@ -218,31 +218,17 @@ export default function Sidebar({
     className={`pt-3 text-x text-gray-400 ${
       collapsed ? "text-center" : "px-2"
     }`}
-    title="Personal Finance Tracker Version 1.3.0"
+    title="Personal Finance Tracker Version 1.3.1"
   >
-    {collapsed ? "v1.3.0" : "Personal Finance Tracker"}
+    {collapsed ? "v1.3.1" : "Personal Finance Tracker"}
     {!collapsed && (
       <p className="mt-2 font-medium text-gray-500 dark:text-gray-500">
-        Version 1.3.0
+        Version 1.3.1
       </p>  
     )}
   </div>
         {/* Bottom Menu */}
         <div className="mt-auto space-y-2 border-t border-gray-200 pt-5 dark:border-gray-800">
-  <button
-    onClick={() => setLanguage(language === "id" ? "en" : "id")}
-    title="Change Language"
-    className={menuClass(false)}
-  >
-   <span className="text-sm font-bold">
-  {language === "id" ? "ID" : "EN"}
-  </span>
-    {!collapsed && (
-      <span>
-        {language === "id" ? "Bahasa Indonesia" : "English"}
-      </span>
-    )}
-  </button>
           <button
             onClick={toggleTheme}
             title={dark ? "Light Mode" : "Dark Mode"}

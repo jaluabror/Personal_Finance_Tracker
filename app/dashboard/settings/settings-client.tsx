@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Mail, RefreshCw, Unplug } from "lucide-react";
+import { Mail, RefreshCw, Unplug, Languages } from "lucide-react";
 import { useLanguage } from "@/app/dashboard/language-context";
 
 type GmailConnection = {
@@ -21,7 +21,9 @@ function GoogleLogo() {
 }
 
 export default function SettingsClient() {
-  const { language } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+
+  const [pendingLanguage, setPendingLanguage] = useState<"id" | "en" | null>(null);
 
 const text = {
   id: {
@@ -157,89 +159,190 @@ async function scanGmail() {
   }
 }
   return (
-  <div className="min-h-screen space-y-6 bg-gray-50 p-4 text-gray-900 dark:bg-gray-950 dark:text-white md:p-8">
+  <div className="min-h-screen space-y-8 bg-gray-50 p-4 text-gray-900 dark:bg-gray-950 dark:text-white md:p-8">
+    {/* Header */}
     <div>
       <h1 className="text-2xl font-bold">{t.title}</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        {t.description}
-      </p>
+      <p className="mt-1 text-sm text-gray-500">{t.description}</p>
     </div>
 
-    <section className="max-w-3xl rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex items-center gap-3">
-  <div className="rounded-xl bg-gray-50 p-3 dark:bg-gray-800">
-    <GoogleLogo />
-  </div>
+    <div className="max-w-3xl space-y-7">
 
-  <div>
-    <h2 className="font-semibold">{t.gmail}</h2>
-    <p className="text-sm text-gray-500">{t.gmailDesc}</p>
+      {/* Preferences */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-sm font-semibold uppercase tracking-wider text-gray-500">
+          {language === "id" ? "Preferensi" : "Preferences"}
+        </h2>
 
-    {connections.length > 0 && (
-      <div className="mt-2 flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-green-500" />
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-          {connections[0].email}
-        </span>
-        <span className="text-xs text-green-600">
-          {language === "id" ? "Terhubung" : "Connected"}
-        </span>
+        <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-5">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-blue-50 p-3 text-blue-600 dark:bg-blue-950/40">
+                <Languages size={22} />
+              </div>
+
+              <div>
+                <h3 className="font-semibold">
+                  {language === "id" ? "Bahasa" : "Language"}
+                </h3>
+                <p className="text-sm text-gray-500">
+                  {language === "id"
+                    ? "Pilih bahasa aplikasi"
+                    : "Choose your preferred language"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
+              <button
+                onClick={() => setPendingLanguage("id")}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                  language === "id"
+                    ? "bg-white text-blue-600 shadow-sm dark:bg-gray-700"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                ID
+              </button>
+
+              <button
+                onClick={() => setPendingLanguage("en")}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                  language === "en"
+                    ? "bg-white text-blue-600 shadow-sm dark:bg-gray-700"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                EN
+              </button>
+              {pendingLanguage && pendingLanguage !== language && (
+  <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+    <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40">
+        <Languages size={24} />
       </div>
-    )}
+
+      <h3 className="text-lg font-bold">
+        {language === "id" ? "Ganti Bahasa?" : "Change Language?"}
+      </h3>
+
+      <p className="mt-2 text-sm text-gray-500">
+        {language === "id"
+          ? `Yakin ingin mengganti bahasa aplikasi ke ${pendingLanguage === "id" ? "Bahasa Indonesia" : "English"}?`
+          : `Are you sure you want to change the application language to ${pendingLanguage === "id" ? "Bahasa Indonesia" : "English"}?`}
+      </p>
+
+      <div className="mt-6 flex justify-end gap-3">
+        <button
+          onClick={() => setPendingLanguage(null)}
+          className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+        >
+          {language === "id" ? "Batal" : "Cancel"}
+        </button>
+
+        <button
+          onClick={() => {
+            setLanguage(pendingLanguage);
+            setPendingLanguage(null);
+          }}
+          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          {language === "id" ? "Ya, Ganti" : "Yes, Change"}
+        </button>
+      </div>
+    </div>
   </div>
-</div>
-
-      <div className="my-6 border-t border-gray-200 dark:border-gray-800" />
-
-      {loading ? (
-        <p className="text-sm text-gray-500">{t.checking}</p>
-      ) : connections.length > 0 ? (
-        <div className="flex flex-wrap gap-3">
-  <button
-    onClick={scanGmail}
-    disabled={scanning}
-    className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-  >
-    <Mail size={16} />
-    {scanning ? t.scanning : t.scan}
-  </button>
-
-  <button
-    onClick={loadStatus}
-    className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-500"
-  >
-    <RefreshCw size={15} /> {t.refresh}
-  </button>
-
-  <button
-    onClick={disconnectGmail}
-    disabled={disconnecting}
-    className="flex items-center gap-2 rounded-xl border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-  >
-    <Unplug size={16} />
-    {disconnecting
-      ? (language === "id" ? "Memutuskan..." : "Disconnecting...")
-      : (language === "id" ? "Putuskan Gmail" : "Disconnect Gmail")}
-  </button>
-</div>
-      ) : (
-        <div className="space-y-4">
-          <p className="text-sm text-gray-500">{t.notConnected}</p>
-          <a
-            href="/api/gmail/connect"
-            className="inline-flex items-center gap-2 rounded-xl bg-gray-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700"
-          >
-            <GoogleLogo /> {t.connect}
-          </a>
+)}
+            </div>
+          </div>
         </div>
-      )}
+      </section>
 
-      {message && (
-        <p className="mt-5 rounded-xl bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
-          {message}
-        </p>
-      )}
-    </section>
+      {/* Integrations */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-sm font-semibold uppercase tracking-wider text-gray-500">
+          {language === "id" ? "Integrasi" : "Integrations"}
+        </h2>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-gray-50 p-3 dark:bg-gray-800">
+              <GoogleLogo />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold">{t.gmail}</h3>
+              <p className="mt-1 text-sm text-gray-500">
+                {t.gmailDesc}
+              </p>
+
+              {connections.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-green-500" />
+                  <span className="text-sm font-medium">
+                    {connections[0].email}
+                  </span>
+                  <span className="text-xs text-green-600">
+                    {language === "id" ? "Terhubung" : "Connected"}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="my-5 border-t border-gray-200 dark:border-gray-800" />
+
+          {loading ? (
+            <p className="text-sm text-gray-500">{t.checking}</p>
+          ) : connections.length > 0 ? (
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={scanGmail}
+                disabled={scanning}
+                className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                <Mail size={16} />
+                {scanning ? t.scanning : t.scan}
+              </button>
+
+              <button
+                onClick={loadStatus}
+                className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+              >
+                <RefreshCw size={15} />
+                {t.refresh}
+              </button>
+
+              <button
+                onClick={disconnectGmail}
+                disabled={disconnecting}
+                className="flex items-center gap-2 rounded-xl border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/30"
+              >
+                <Unplug size={16} />
+                {language === "id" ? "Putuskan Gmail" : "Disconnect Gmail"}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-sm text-gray-500">{t.notConnected}</p>
+              <a
+                href="/api/gmail/connect"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                <GoogleLogo />
+                {t.connect}
+              </a>
+            </div>
+          )}
+
+          {message && (
+            <p className="mt-5 rounded-xl bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+              {message}
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
   </div>
 );
 }
