@@ -4,8 +4,12 @@
 import { useState } from "react";
 import T from "./translated-text";
 import type { ReactNode } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "./language-context";
+
 
 type MonthlyData = {
+  monthKey: string;
   month: string;
   income: number;
   expense: number;
@@ -183,16 +187,35 @@ export default function FinancialOverviewChart({
   monthlyInvestmentData,
   monthlySavingsData,
 }: Props) {
+  const { language } = useLanguage();
   const [period, setPeriod] = useState(6);
   const [animationKey, setAnimationKey] = useState(0);
 
+  const [selectedMonth, setSelectedMonth] = useState(
+  monthlyData[monthlyData.length - 1]?.monthKey ?? ""
+);
+
+  const [calendarOpen, setCalendarOpen] = useState(false);
+
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+  const [year, month] = (
+    monthlyData[monthlyData.length - 1]?.monthKey ?? ""
+  ).split("-").map(Number);
+
+  return new Date(year || new Date().getFullYear(), (month || 1) - 1, 1);
+});
+
   const changePeriod = (value: number) => {
   setPeriod(value);
+  setCalendarOpen(false);
   setAnimationKey((prev) => prev + 1);
+  
 };
 
-  const filteredData = monthlyData.slice(-period);
-
+  const filteredData =
+  period === 1
+    ? monthlyData.filter((item) => item.monthKey === selectedMonth)
+    : monthlyData.slice(-period);
   const totalIncome = filteredData.reduce(
     (total, item) => total + item.income,
     0
@@ -242,24 +265,142 @@ export default function FinancialOverviewChart({
               <T id="Pendapatan, pengeluaran, investasi, dan tabungan over time" en="Income, expenses, investment and savings over time" />
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+  {period === 1 && (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => {
+  if (calendarOpen) {
+    setCalendarOpen(false);
+  } else {
+    const [year, month] = selectedMonth.split("-").map(Number);
+    setCalendarMonth(new Date(year, month - 1, 1));
+    setCalendarOpen(true);
+  }
+}}
+        className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium dark:border-gray-700 dark:bg-gray-800"
+      >
+        {new Date(
+          Number(selectedMonth.split("-")[0]),
+          Number(selectedMonth.split("-")[1]) - 1
+        ).toLocaleDateString(language === "id" ? "id-ID" : "en-US", {
+          month: "long",
+          year: "numeric",
+        })}
+        <ChevronDown className="ml-2 inline" size={16} />
+      </button>
 
-          <div className="flex flex-wrap gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
-            {periods.map((item) => (
-              <button
-                key={item.value}
-                onClick={() => changePeriod(item.value)}
-                className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
-                  period === item.value
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                }`}
-              >
-                <T id={item.label} en={item.en} />
-              </button>
-            ))}
+            {calendarOpen && (
+        <div className="absolute right-0 top-full z-30 mt-3 w-80 rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl shadow-black/10 dark:border-gray-700 dark:bg-gray-900">
+          <div className="mb-5">
+            <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+              {language === "id" ? "Pilih Periode" : "Select Period"}
+            </p>
+            <h3 className="mt-1 text-lg font-semibold text-gray-900 dark:text-white">
+              {language === "id" ? "Pilih Bulan & Tahun" : "Select Month & Year"}
+            </h3>
           </div>
-        </div>
 
+          <div className="mb-5 flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 dark:bg-gray-800">
+            <button
+              type="button"
+              disabled={calendarMonth.getFullYear() <= new Date().getFullYear() - 9}
+              onClick={() =>
+                setCalendarMonth(
+                  new Date(calendarMonth.getFullYear() - 1, calendarMonth.getMonth(), 1)
+                )
+              }
+              className="rounded-lg p-2 transition hover:bg-gray-200 disabled:opacity-30 dark:hover:bg-gray-700"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <span className="text-lg font-bold text-gray-900 dark:text-white">
+              {calendarMonth.getFullYear()}
+            </span>
+
+            <button
+              type="button"
+              disabled={calendarMonth.getFullYear() >= new Date().getFullYear()}
+              onClick={() =>
+                setCalendarMonth(
+                  new Date(calendarMonth.getFullYear() + 1, calendarMonth.getMonth(), 1)
+                )
+              }
+              className="rounded-lg p-2 transition hover:bg-gray-200 disabled:opacity-30 dark:hover:bg-gray-700"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+
+          <p className="mb-3 text-sm font-medium text-gray-500 dark:text-gray-400">
+            {language === "id" ? "Bulan" : "Month"}
+          </p>
+
+          <div className="grid grid-cols-3 gap-2">
+            {Array.from({ length: 12 }, (_, i) => {
+              const isSelected = calendarMonth.getMonth() === i;
+
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() =>
+                    setCalendarMonth(new Date(calendarMonth.getFullYear(), i, 1))
+                  }
+                  className={`rounded-xl py-3 text-sm font-medium transition ${
+                    isSelected
+                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
+                      : "bg-gray-50 text-gray-600 hover:bg-blue-50 hover:text-blue-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                  }`}
+                >
+                  {new Date(2000, i, 1).toLocaleDateString(
+                    language === "id" ? "id-ID" : "en-US",
+                    { month: "short" }
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const value = `${calendarMonth.getFullYear()}-${String(
+                calendarMonth.getMonth() + 1
+              ).padStart(2, "0")}`;
+
+              setSelectedMonth(value);
+              setCalendarOpen(false);
+              setAnimationKey((prev) => prev + 1);
+            }}
+            className="mt-5 w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            {language === "id" ? "Terapkan" : "Apply"}
+          </button>
+        </div>
+      )}
+    </div>
+  )}
+
+  <div className="flex flex-wrap gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
+    {periods.map((item) => (
+      <button
+        key={item.value}
+        onClick={() => changePeriod(item.value)}
+        className={`rounded-lg px-3 py-2 text-xs font-medium transition ${
+          period === item.value
+            ? "bg-blue-600 text-white shadow-sm"
+            : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+        }`}
+      >
+        <T id={item.label} en={item.en} />
+      </button>
+    ))}
+  </div>
+</div>
+</div>
         <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-xs">
           {chartItems.map((item) => (
             <span key={item.key} className="flex items-center gap-2">
@@ -268,8 +409,6 @@ export default function FinancialOverviewChart({
             </span>
           ))}
         </div>
-
-        
         <div
   key={animationKey}
   className="chart-fade-in mt-5 flex h-64 items-end justify-between gap-2 border-b border-gray-200 pb-2 dark:border-gray-800 sm:gap-3"

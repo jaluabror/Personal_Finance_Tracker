@@ -139,6 +139,9 @@ export default async function DashboardPage() {
     });
 
     return {
+       monthKey: `${date.getFullYear()}-${String(
+    date.getMonth() + 1
+  ).padStart(2, "0")}`,
       month: date.toLocaleDateString("id-ID", {
         month: "short",
         year: "2-digit",

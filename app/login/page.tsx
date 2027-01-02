@@ -66,29 +66,31 @@ export default function LoginPage() {
     <main className="min-h-screen bg-[#f1f5f9] p-4 text-slate-900 dark:bg-[#090e19] dark:text-slate-100 md:p-8">
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-xl dark:border-slate-800 dark:bg-[#111827] lg:grid-cols-2">
 
-        {/* LEFT PANEL */}
-        <section className="relative hidden flex-col justify-between overflow-hidden bg-[#172554] p-12 text-white lg:flex">
+{/* LEFT PANEL */}
+<section className="relative hidden flex-col items-center justify-center overflow-hidden bg-[#172554] p-12 text-center text-white lg:flex">
+
   <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-blue-300/10" />
   <div className="absolute -bottom-40 -left-32 h-96 w-96 rounded-full border border-blue-300/10" />
 
-          <div className="relative z-10">
-            <h1 className="text-3xl font-bold tracking-[0.08em] text-white sm:text-4xl">
-              PERSONAL FINANCE
-            </h1>
+  <div className="relative z-10 mx-auto max-w-lg">
+    <h1 className="text-3xl font-bold tracking-[0.08em] sm:text-4xl">
+      PERSONAL FINANCE
+    </h1>
 
-            <h2 className="mt-8 max-w-md text-5xl font-bold leading-tight tracking-tight">
-              {idLang
-                ? "Kelola uangmu dengan lebih terarah"
-                : "Take control of your money"}
-            </h2>
+    <h2 className="mt-8 text-5xl font-bold leading-tight tracking-tight">
+      {idLang
+        ? "Kelola uangmu dengan lebih terarah"
+        : "Take control of your money"}
+    </h2>
 
-            <p className="mt-5 max-w-sm leading-7 text-slate-400">
-              {idLang
-                ? "Pantau pemasukan, pengeluaran, tabungan, dan investasi dalam satu tempat"
-                : "Track your income, expenses, savings, and investments in one place"}
-            </p>
-          </div>
-        </section>
+    <p className="mx-auto mt-5 max-w-sm leading-7 text-slate-400">
+      {idLang
+        ? "Pantau pemasukan, pengeluaran, tabungan, dan investasi dalam satu tempat"
+        : "Track your income, expenses, savings, and investments in one place"}
+    </p>
+  </div>
+</section>
+
 
         
 {/* RIGHT PANEL */}
